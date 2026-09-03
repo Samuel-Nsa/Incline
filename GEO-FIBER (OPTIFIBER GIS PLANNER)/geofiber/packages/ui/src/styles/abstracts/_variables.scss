@@ -1,0 +1,360 @@
+// ════════════════════════════════════════════════════════════════════════════
+// GEO-FIBER — Design Tokens (Sass)
+// Modern professional dark theme inspired by Google Earth Web & ArcGIS Pro
+// Generates CSS custom properties for runtime theming
+// ════════════════════════════════════════════════════════════════════════════
+
+// ════════════════════════════════════════════════════════════════════════════
+// COLOR PALETTE — Professional GIS Dark Theme
+// ════════════════════════════════════════════════════════════════════════════
+
+$colors: (
+  // Core surfaces — deeper, more sophisticated dark
+  bg:       #020617,      // Near-black base (slate-950)
+  p1:       #0a1628,      // Primary panel (slate-900 with blue tint)
+  p2:       #111e33,      // Secondary panel (slate-800 with blue tint)
+  p3:       #1a2a44,      // Elevated surface
+  p4:       #223656,      // Highest elevation
+
+  // Borders — subtle, refined
+  b1:       #1e2d45,      // Default border
+  b2:       #2a3d5c,      // Hover/focus border
+  b3:       #384d74,      // Active/selected border
+
+  // Text hierarchy
+  t1:       #f0f4fa,      // Primary text (near white)
+  t2:       #94a3b8,      // Secondary text (slate-400)
+  t3:       #5e738f,      // Muted text (slate-500)
+  t4:       #3a4d68,      // Subtle text (slate-600)
+  tinv:     #020617,      // Inverse text (on colored backgrounds)
+
+  // Brand accent — professional blue (Google Earth style)
+  a1:       #3b82f6,      // Primary blue
+  a2:       #2563eb,      // Blue hover
+  a3:       #3b82f6,      // Blue light (for backgrounds)
+  a4:       rgba(59, 130, 246, 0.12),  // Blue 12% opacity
+  a5:       rgba(59, 130, 246, 0.05),  // Blue 5% opacity
+
+  // Success / Fiber — teal/green (fiber optic color)
+  g1:       #14b8a6,      // Primary teal
+  g2:       #0d9488,      // Teal hover
+  g3:       rgba(20, 184, 166, 0.12),
+  g4:       rgba(20, 184, 166, 0.05),
+
+  // Warning — amber
+  w1:       #f59e0b,      // Primary amber
+  w2:       #d97706,      // Amber hover
+  w3:       rgba(245, 158, 11, 0.12),
+  w4:       rgba(245, 158, 11, 0.05),
+
+  // Error — red
+  e1:       #ef4444,      // Primary red
+  e2:       #dc2626,      // Red hover
+  e3:       rgba(239, 68, 68, 0.12),
+  e4:       rgba(239, 68, 68, 0.05),
+
+  // Node type colors — distinct, accessible
+  olt:      #f59e0b,      // Amber (central office)
+  spl:      #3b82f6,      // Blue (splitter)
+  ont:      #14b8a6,      // Teal (customer)
+  jnc:      #a855f7,      // Purple (junction)
+  site:     #3b82f6,      // Blue (site)
+  land:     #8b5cf6,      // Violet (landmark)
+  ref:      #06b6d4,      // Cyan (reference)
+  note:     #f59e0b,      // Amber (note)
+
+  // Overlays
+  scrim:           rgba(2, 6, 23, 0.7),
+  'scrim-strong':  rgba(2, 6, 23, 0.9),
+  'scrim-modal':   rgba(2, 6, 23, 0.85),
+
+  // Glass morphism
+  'glass-bg':      rgba(10, 22, 40, 0.8),
+  'glass-border':  rgba(56, 77, 116, 0.3),
+);
+
+// ════════════════════════════════════════════════════════════════════════════
+// TYPOGRAPHY — Space Grotesk + IBM Plex Mono
+// ════════════════════════════════════════════════════════════════════════════
+
+$fonts: (
+  ui:  'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif,
+  mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace,
+
+  // Font weights
+  'weight-light':     300,
+  'weight-regular':   400,
+  'weight-medium':    500,
+  'weight-semibold':  600,
+  'weight-bold':      700,
+);
+
+// Type scale — systematic, responsive
+$type: (
+  'display-xl': (size: 2.25rem,    line: 1.1, weight: 700, letter: -0.02em), // 36px
+  'display-lg': (size: 1.875rem,   line: 1.15, weight: 700, letter: -0.01em), // 30px
+  'display-md': (size: 1.5rem,     line: 1.2, weight: 600, letter: -0.01em), // 24px
+  'display-sm': (size: 1.25rem,    line: 1.25, weight: 600, letter: 0),      // 20px
+
+  h1: (size: 1.5rem,    line: 1.3, weight: 700, letter: -0.01em), // 24px
+  h2: (size: 1.25rem,   line: 1.35, weight: 600, letter: 0),      // 20px
+  h3: (size: 1.125rem,  line: 1.4, weight: 600, letter: 0),      // 18px
+
+  'body-lg': (size: 1rem,       line: 1.6, weight: 400, letter: 0),     // 16px
+  'body-md': (size: 0.875rem,   line: 1.55, weight: 400, letter: 0),    // 14px
+  'body-sm': (size: 0.8125rem,  line: 1.5, weight: 400, letter: 0),     // 13px
+  'body-xs': (size: 0.75rem,    line: 1.5, weight: 400, letter: 0),     // 12px
+
+  'label-lg': (size: 0.8125rem, line: 1.4, weight: 600, letter: 0.02em), // 13px
+  'label-md': (size: 0.75rem,   line: 1.4, weight: 600, letter: 0.03em), // 12px
+  'label-sm': (size: 0.6875rem, line: 1.4, weight: 600, letter: 0.04em), // 11px
+  'label-xs': (size: 0.625rem,  line: 1.4, weight: 700, letter: 0.08em), // 10px
+
+  'data-lg': (size: 1.375rem,   line: 1.1, weight: 400, letter: 0, family: mono),  // 22px
+  'data-md': (size: 1.125rem,   line: 1.1, weight: 500, letter: 0, family: mono),  // 18px
+  'data-sm': (size: 0.875rem,   line: 1.2, weight: 500, letter: 0, family: mono),  // 14px
+  'data-xs': (size: 0.75rem,    line: 1.2, weight: 500, letter: 0, family: mono),  // 12px
+  'data-2xs': (size: 0.6875rem, line: 1.2, weight: 500, letter: 0, family: mono),  // 11px
+);
+
+// ════════════════════════════════════════════════════════════════════════════
+// SPACING — 4px base scale
+// ════════════════════════════════════════════════════════════════════════════
+
+$space: (
+  0:  0,
+  1:  2px,
+  2:  4px,
+  3:  6px,
+  4:  8px,
+  5:  10px,
+  6:  12px,
+  7:  14px,
+  8:  16px,
+  10: 20px,
+  12: 24px,
+  16: 32px,
+  20: 40px,
+  24: 48px,
+  32: 64px,
+);
+
+// ════════════════════════════════════════════════════════════════════════════
+// BORDER RADIUS
+// ════════════════════════════════════════════════════════════════════════════
+
+$radius: (
+  none:    0,
+  xs:      2px,
+  sm:      4px,
+  md:      6px,
+  lg:      8px,
+  xl:      10px,
+  '2xl':   12px,
+  '3xl':   16px,
+  pill:    9999px,
+  circle:  50%,
+);
+
+// ════════════════════════════════════════════════════════════════════════════
+// SHADOWS — Layered elevation system
+// ════════════════════════════════════════════════════════════════════════════
+
+$shadows: (
+  xs:   0 1px 2px rgba(0, 0, 0, 0.35),
+  sm:   0 2px 8px rgba(0, 0, 0, 0.4),
+  md:   0 6px 20px rgba(0, 0, 0, 0.45),
+  lg:   0 12px 32px rgba(0, 0, 0, 0.5),
+  xl:   0 20px 50px rgba(0, 0, 0, 0.55),
+
+  // Focus rings — colored by semantic meaning
+  'focus-a': 0 0 0 2px var(--color-p1), 0 0 0 4px var(--color-a1),
+  'focus-g': 0 0 0 2px var(--color-p1), 0 0 0 4px var(--color-g1),
+  'focus-w': 0 0 0 2px var(--color-p1), 0 0 0 4px var(--color-w1),
+  'focus-e': 0 0 0 2px var(--color-p1), 0 0 0 4px var(--color-e1),
+
+  // Inset
+  inset:  inset 0 2px 4px rgba(0, 0, 0, 0.35),
+
+  // Glows
+  'glow-a': 0 0 20px rgba(59, 130, 246, 0.25),
+  'glow-g': 0 0 20px rgba(20, 184, 166, 0.25),
+  'glow-w': 0 0 20px rgba(245, 158, 11, 0.25),
+  'glow-e': 0 0 20px rgba(239, 68, 68, 0.25),
+
+  // Dropdown / popover
+  'popover': 0 8px 32px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.3),
+);
+
+// ════════════════════════════════════════════════════════════════════════════
+// TRANSITIONS — Refined timing
+// ════════════════════════════════════════════════════════════════════════════
+
+$transitions: (
+  instant: 0ms,
+  fast:    80ms ease-out,
+  base:    150ms ease-out,
+  slow:    240ms ease-out,
+  slower:  320ms ease-out,
+  spring:  280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+  panel:   200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+  'panel-slow': 300ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+);
+
+// ════════════════════════════════════════════════════════════════════════════
+// Z-INDEX — Organized stacking context
+// ════════════════════════════════════════════════════════════════════════════
+
+$z: (
+  base:           0,
+  dropdown:       100,
+  sticky:         200,
+  nav:            300,
+  sidebar:        400,
+  'modal-backdrop': 9000,
+  modal:          9100,
+  popover:        9200,
+  toast:          9999,
+  tooltip:        10000,
+  loader:         999,
+);
+
+// ════════════════════════════════════════════════════════════════════════════
+// PANEL SIZING — Resizable panels
+// ════════════════════════════════════════════════════════════════════════════
+
+$panels: (
+  'left-min':   260px,
+  'left-max':   400px,
+  'left-def':   300px,
+  'right-min':  300px,
+  'right-max':  460px,
+  'right-def':  340px,
+);
+
+// ════════════════════════════════════════════════════════════════════════════
+// HEADER HEIGHTS
+// ════════════════════════════════════════════════════════════════════════════
+
+$topbar-h:    44px;
+$menubar-h:   32px;
+$mapbar-h:    28px;
+
+// ════════════════════════════════════════════════════════════════════════════
+// COMPONENT SIZING
+// ════════════════════════════════════════════════════════════════════════════
+
+$sizing: (
+  'btn-xs':      24px,
+  'btn-sm':      32px,
+  'btn-md':      40px,
+  'btn-lg':      48px,
+  'input-h':     36px,
+  'slider-h':    4px,
+  'thumb-size':  16px,
+  'icon-sm':     14px,
+  'icon-md':     18px,
+  'icon-lg':     22px,
+  'icon-xl':     28px,
+);
+
+// ════════════════════════════════════════════════════════════════════════════
+// BREAKPOINTS
+// ════════════════════════════════════════════════════════════════════════════
+
+$breakpoints: (
+  sm:  640px,
+  md:  768px,
+  lg:  1024px,
+  xl:  1280px,
+  '2xl': 1536px,
+);
+
+// ════════════════════════════════════════════════════════════════════════════
+// KEYFRAMES — Animation definitions
+// ════════════════════════════════════════════════════════════════════════════
+
+$keyframes: (
+  spin: (
+    '0%':   (transform: rotate(0deg)),
+    '100%': (transform: rotate(360deg)),
+  ),
+  pulse: (
+    '0%, 100%': (opacity: 1, box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.4)),
+    '50%':      (opacity: 0.7, box-shadow: 0 0 0 8px rgba(20, 184, 166, 0)),
+  ),
+  'fade-up': (
+    '0%': (opacity: 0, transform: translateY(8px)),
+    '100%': (opacity: 1, transform: translateY(0)),
+  ),
+  'fade-down': (
+    '0%': (opacity: 0, transform: translateY(-8px)),
+    '100%': (opacity: 1, transform: translateY(0)),
+  ),
+  'fade-in': (
+    '0%': (opacity: 0),
+    '100%': (opacity: 1),
+  ),
+  'slide-up': (
+    '0%': (opacity: 0, transform: translateY(12px)),
+    '100%': (opacity: 1, transform: translateY(0)),
+  ),
+  'slide-down': (
+    '0%': (opacity: 0, transform: translateY(-12px)),
+    '100%': (opacity: 1, transform: translateY(0)),
+  ),
+  'scale-in': (
+    '0%': (opacity: 0, transform: scale(0.95)),
+    '100%': (opacity: 1, transform: scale(1)),
+  ),
+  shimmer: (
+    '0%': (background-position: -200% 0),
+    '100%': (background-position: 200% 0),
+  ),
+  bounce: (
+    '0%, 100%': (transform: translateY(0)),
+    '50%': (transform: translateY(-4px)),
+  ),
+  'slide-in-right': (
+    '0%': (opacity: 0, transform: translateX(16px)),
+    '100%': (opacity: 1, transform: translateX(0)),
+  ),
+  'slide-in-left': (
+    '0%': (opacity: 0, transform: translateX(-16px)),
+    '100%': (opacity: 1, transform: translateX(0)),
+  ),
+);
+
+// ════════════════════════════════════════════════════════════════════════════
+// LIGHT THEME — Future support
+// ════════════════════════════════════════════════════════════════════════════
+
+// Light theme variables (for [data-theme="light"])
+// These override the dark defaults above
+$light-overrides: (
+  bg:   #f8fafc,
+  p1:   #ffffff,
+  p2:   #f1f5f9,
+  p3:   #e2e8f0,
+  p4:   #cbd5e1,
+  b1:   #e2e8f0,
+  b2:   #cbd5e1,
+  b3:   #94a3b8,
+  t1:   #0f172a,
+  t2:   #334155,
+  t3:   #64748b,
+  t4:   #94a3b8,
+  a1:   #2563eb,
+  a2:   #1d4ed8,
+  a3:   #3b82f6,
+  a4:   rgba(37, 99, 235, 0.12),
+  a5:   rgba(37, 99, 235, 0.05),
+  g1:   #0d9488,
+  g2:   #0f766e,
+  w1:   #d97706,
+  e1:   #dc2626,
+  scrim: rgba(15, 23, 42, 0.6),
+  'scrim-strong': rgba(15, 23, 42, 0.85),
+  'glass-bg': rgba(255, 255, 255, 0.85),
+  'glass-border': rgba(148, 163, 184, 0.3),
+);

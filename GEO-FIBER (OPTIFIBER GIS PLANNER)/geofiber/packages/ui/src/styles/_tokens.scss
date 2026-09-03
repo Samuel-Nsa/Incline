@@ -1,0 +1,450 @@
+// ════════════════════════════════════════════════════════════════════════════
+// GEO-FIBER — Design Tokens (Sass)
+// Single source of truth for all design decisions.
+// Modern, professional dark theme inspired by GeoLibre & Google Earth
+// ════════════════════════════════════════════════════════════════════════════
+
+/// ============================================================================
+/// COLOR PALETTE — Sophisticated dark theme with fiber-optic accents
+/// ============================================================================
+$colors: (
+  // Core surfaces — layered elevation system
+  // Using a cooler, more professional dark blue-gray base
+  bg:       #030712,   // Deepest background (near black with blue tint)
+  p1:       #0b1220,   // Primary panels (topbar, menubar, sidebars)
+  p2:       #101a2c,   // Secondary panels (cards, inputs, dropdowns)
+  p3:       #16223a,   // Elevated/hover states
+  p4:       #1c2d4a,   // Highest elevation (modals, tooltips)
+
+  // Borders — subtle depth cues
+  b1:       #1e2d45,   // Default borders
+  b2:       #273852,   // Hover/focus borders
+  b3:       #304666,   // Active/selected borders
+
+  // Text — clear hierarchy
+  t1:       #e8edf5,   // Primary text (high contrast)
+  t2:       #94a3b8,   // Secondary text
+  t3:       #5e738f,   // Muted/labels/placeholders
+  t4:       #3a4d68,   // Subtle/disabled
+
+  // Brand Accent — Professional blue (trust, technology)
+  a1:       #3b82f6,   // Primary brand
+  a2:       #2563eb,   // Hover
+  a3:       rgba(59, 130, 246, 0.10),  // Subtle bg
+  a4:       rgba(59, 130, 246, 0.20),  // Border focus
+  a5:       rgba(59, 130, 246, 0.05),  // Very subtle
+
+  // Success / Fiber — Teal-green (fiber optics, connectivity)
+  g1:       #14b8a6,   // Primary success
+  g2:       #0d9488,   // Hover
+  g3:       rgba(20, 184, 166, 0.10),  // Subtle bg
+  g4:       rgba(20, 184, 166, 0.20),  // Border focus
+
+  // Warning — Amber (attention, not alarm)
+  w1:       #f59e0b,   // Primary warning
+  w2:       #d97706,   // Hover
+  w3:       rgba(245, 158, 11, 0.10),  // Subtle bg
+  w4:       rgba(245, 158, 11, 0.20),  // Border focus
+
+  // Error — Red (destructive actions)
+  e1:       #ef4444,   // Primary error
+  e2:       #dc2626,   // Hover
+  e3:       rgba(239, 68, 68, 0.10),   // Subtle bg
+  e4:       rgba(239, 68, 68, 0.20),   // Border focus
+
+  // Node type colors — distinct, accessible
+  olt:      #f59e0b,   // Amber — Central office
+  spl:      #3b82f6,   // Blue — Splitter
+  ont:      #14b8a6,   // Teal — Customer premise
+  jnc:      #a855f7,   // Purple — Junction
+
+  // Overlay / Scrim
+  scrim:    rgba(3, 7, 18, 0.65),
+  scrim-strong: rgba(3, 7, 18, 0.85),
+);
+
+/// ============================================================================
+/// TYPOGRAPHY — Professional, readable, technical
+/// ============================================================================
+$fonts: (
+  // UI font — Space Grotesk: geometric, technical, highly readable
+  ui:       'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif,
+  // Mono font — IBM Plex Mono: excellent for code, coordinates, data
+  mono:     'IBM Plex Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace,
+  // Weights
+  weight-light:    300,
+  weight-regular:  400,
+  weight-medium:   500,
+  weight-semibold: 600,
+  weight-bold:     700,
+);
+
+/// Type scale — fluid, harmonious
+$type: (
+  // Display
+  display-xl: (size: 28px, line: 1.1, weight: 700, letter: -0.02em),
+  display-lg: (size: 22px, line: 1.2, weight: 700, letter: -0.01em),
+  display-md: (size: 18px, line: 1.3, weight: 600, letter: -0.01em),
+  display-sm: (size: 15px, line: 1.4, weight: 600, letter: 0),
+
+  // Headings
+  h1: (size: 16px, line: 1.4, weight: 700, letter: 0.01em),
+  h2: (size: 14px, line: 1.4, weight: 600, letter: 0.02em),
+  h3: (size: 12px, line: 1.5, weight: 600, letter: 0.03em),
+
+  // Body
+  body-lg:  (size: 14px, line: 1.6, weight: 400, letter: 0),
+  body-md:  (size: 13px, line: 1.6, weight: 400, letter: 0),
+  body-sm:  (size: 12px, line: 1.5, weight: 400, letter: 0),
+  body-xs:  (size: 11px, line: 1.5, weight: 400, letter: 0),
+
+  // Labels / UI
+  label-lg: (size: 12px, line: 1.4, weight: 600, letter: 0.05em),
+  label-md: (size: 11px, line: 1.4, weight: 600, letter: 0.08em),
+  label-sm: (size: 10px, line: 1.4, weight: 600, letter: 0.1em),
+  label-xs: (size: 9px,  line: 1.4, weight: 700, letter: 0.15em),
+
+  // Data / Mono
+  data-lg:  (size: 14px, line: 1.4, weight: 500, letter: 0),
+  data-md:  (size: 13px, line: 1.4, weight: 500, letter: 0),
+  data-sm:  (size: 12px, line: 1.4, weight: 500, letter: 0),
+  data-xs:  (size: 11px, line: 1.4, weight: 500, letter: 0),
+  data-2xs: (size: 10px, line: 1.4, weight: 500, letter: 0),
+);
+
+/// ============================================================================
+/// SPACING — 4px base unit, consistent scale
+/// ============================================================================
+$space: (
+  0: 0,
+  1: 2px,
+  2: 4px,
+  3: 6px,
+  4: 8px,
+  5: 10px,
+  6: 12px,
+  7: 14px,
+  8: 16px,
+  10: 20px,
+  12: 24px,
+  16: 32px,
+  20: 40px,
+  24: 48px,
+  32: 64px,
+);
+
+/// ============================================================================
+/// BORDER RADIUS — Consistent rounding
+/// ============================================================================
+$radius: (
+  none: 0,
+  xs: 2px,
+  sm: 4px,
+  md: 6px,
+  lg: 8px,
+  xl: 10px,
+  2xl: 12px,
+  3xl: 16px,
+  pill: 9999px,
+  circle: 50%,
+);
+
+/// ============================================================================
+/// SHADOWS — Layered elevation system
+/// ============================================================================
+$shadows: (
+  // Subtle shadows for cards, dropdowns
+  xs:  0 1px 2px rgba(0, 0, 0, 0.30),
+  sm:  0 2px 6px rgba(0, 0, 0, 0.35),
+  md:  0 6px 16px rgba(0, 0, 0, 0.40),
+  lg:  0 12px 28px rgba(0, 0, 0, 0.45),
+  xl:  0 20px 50px rgba(0, 0, 0, 0.50),
+
+  // Focus rings — accessible, brand-colored
+  focus-a: 0 0 0 2px var(--p1), 0 0 0 4px var(--a1),
+  focus-g: 0 0 0 2px var(--p1), 0 0 0 4px var(--g1),
+  focus-w: 0 0 0 2px var(--p1), 0 0 0 4px var(--w1),
+  focus-e: 0 0 0 2px var(--p1), 0 0 0 4px var(--e1),
+
+  // Inner shadows for pressed states
+  inset: inset 0 2px 4px rgba(0, 0, 0, 0.30),
+
+  // Glow effects for special elements
+  glow-a: 0 0 16px rgba(59, 130, 246, 0.25),
+  glow-g: 0 0 16px rgba(20, 184, 166, 0.25),
+  glow-w: 0 0 16px rgba(245, 158, 11, 0.25),
+);
+
+/// ============================================================================
+/// TRANSITIONS — Smooth, purposeful motion
+/// ============================================================================
+$transitions: (
+  instant: 0ms,
+  fast:    80ms ease-out,
+  base:    150ms ease-out,
+  slow:    240ms ease-out,
+  slower:  320ms ease-out,
+  // Spring for delightful interactions
+  spring:  280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+  // Exponential for panels
+  panel:   200ms cubic-bezier(0.25, 0.46, 0.45, 0.94),
+);
+
+/// ============================================================================
+/// Z-INDEX — Layered hierarchy
+/// ============================================================================
+$z: (
+  base:         0,
+  dropdown:     100,
+  sticky:       200,
+  nav:          300,
+  sidebar:      400,
+  modal-backdrop: 9000,
+  modal:        9100,
+  popover:      9200,
+  toast:        9999,
+  tooltip:      10000,
+  loader:       999,
+);
+
+/// ============================================================================
+/// BREAKPOINTS — Responsive design
+/// ============================================================================
+$breakpoints: (
+  xs: 480px,
+  sm: 640px,
+  md: 768px,
+  lg: 1024px,
+  xl: 1280px,
+  2xl: 1536px,
+);
+
+/// ============================================================================
+/// PANEL DIMENSIONS — Resizable, responsive
+/// ============================================================================
+$panels: (
+  left-min:  240px,
+  left-max:  380px,
+  left-def:  280px,
+  right-min: 280px,
+  right-max: 420px,
+  right-def: 320px,
+);
+
+/// ============================================================================
+/// HEADER / BAR HEIGHTS
+/// ============================================================================
+$topbar-h:   44px;
+$menubar-h:  30px;
+$mapbar-h:   28px;
+
+/// ============================================================================
+/// COMPONENT SIZING — Consistent touch targets
+/// ============================================================================
+$sizing: (
+  btn-xs:    24px,
+  btn-sm:    32px,
+  btn-md:    40px,
+  btn-lg:    48px,
+  input-h:   36px,
+  slider-h:  4px,
+  thumb-size: 16px,
+  icon-sm:   14px,
+  icon-md:   18px,
+  icon-lg:   22px,
+  avatar-sm: 28px,
+  avatar-md: 36px,
+  avatar-lg: 44px,
+);
+
+/// ============================================================================
+/// ANIMATION KEYFRAMES
+/// ============================================================================
+$keyframes: (
+  spin: '
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  ',
+  pulse: '
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(20, 184, 166, 0.4); }
+      50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(20, 184, 166, 0); }
+    }
+  ',
+  fade-up: '
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  ',
+  fade-down: '
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  ',
+  fade-in: '
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+  ',
+  slide-up: '
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  ',
+  slide-down: '
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  ',
+  scale-in: '
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  ',
+  shimmer: '
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+  ',
+);
+
+/// ============================================================================
+/// UTILITY FUNCTIONS
+/// ============================================================================
+/// Get color from map
+@function color($key) {
+  @return map-get($colors, $key);
+}
+
+/// Get font value
+@function font($key) {
+  @return map-get($fonts, $key);
+}
+
+/// Get type style map
+@function type($key) {
+  @return map-get($type, $key);
+}
+
+/// Get spacing value
+@function space($key) {
+  @return map-get($space, $key);
+}
+
+/// Get radius value
+@function radius($key) {
+  @return map-get($radius, $key);
+}
+
+/// Get shadow value
+@function shadow($key) {
+  @return map-get($shadows, $key);
+}
+
+/// Get transition value
+@function transition($key) {
+  @return map-get($transitions, $key);
+}
+
+/// Get z-index value
+@function z($key) {
+  @return map-get($z, $key);
+}
+
+/// Get breakpoint value
+@function bp($key) {
+  @return map-get($breakpoints, $key);
+}
+
+/// Get panel value
+@function panel($key) {
+  @return map-get($panels, $key);
+}
+
+/// Get sizing value
+@function size($key) {
+  @return map-get($sizing, $key);
+}
+
+/// Apply type style
+@mixin apply-type($key) {
+  $style: type($key);
+  font-size: map-get($style, size);
+  line-height: map-get($style, line);
+  font-weight: map-get($style, weight);
+  letter-spacing: map-get($style, letter);
+}
+
+/// Focus ring mixin
+@mixin focus-ring($color-key: a1) {
+  outline: none;
+  box-shadow: shadow(focus-#{$color-key});
+  &:focus-visible {
+    box-shadow: shadow(focus-#{$color-key});
+  }
+}
+
+/// Elevation mixin
+@mixin elevation($level) {
+  @if $level == 1 {
+    box-shadow: shadow(xs);
+  } @else if $level == 2 {
+    box-shadow: shadow(sm);
+  } @else if $level == 3 {
+    box-shadow: shadow(md);
+  } @else if $level == 4 {
+    box-shadow: shadow(lg);
+  } @else if $level == 5 {
+    box-shadow: shadow(xl);
+  }
+}
+
+/// Glass morphism effect
+@mixin glass($opacity: 0.8) {
+  background: rgba(color(bg), $opacity);
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  border: 1px solid color(b2);
+}
+
+/// Gradient text
+@mixin gradient-text($from: a1, $to: g1) {
+  background: linear-gradient(135deg, color($from), color($to));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: transparent;
+}
+
+/// Scrollbar styling
+@mixin scrollbar-thin($thumb-color: b2, $track-color: transparent) {
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: $track-color;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: color($thumb-color);
+    border-radius: 3px;
+    border: 2px solid color(bg);
+    min-height: 30px;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: color(b3);
+  }
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  scrollbar-width: thin;
+  scrollbar-color: color($thumb-color) transparent;
+}

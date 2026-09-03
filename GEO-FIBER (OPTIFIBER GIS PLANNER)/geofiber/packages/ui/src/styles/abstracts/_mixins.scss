@@ -1,0 +1,702 @@
+// ════════════════════════════════════════════════════════════════════════════
+// GEO-FIBER — Sass Mixins & Functions
+// Reusable patterns, responsive helpers, and design system utilities.
+// ════════════════════════════════════════════════════════════════════════════
+
+@use '../abstracts/tokens' as *;
+
+/// ============================================================================
+/// COLOR & TOKEN ACCESS
+/// ============================================================================
+
+@function color($key) {
+  @return map-get($colors, $key);
+}
+
+@function font($key) {
+  @return map-get($fonts, $key);
+}
+
+@function space($key) {
+  @return map-get($space, $key);
+}
+
+@function radius($key) {
+  @return map-get($radius, $key);
+}
+
+@function shadow($key) {
+  @return map-get($shadows, $key);
+}
+
+@function transition($key) {
+  @return map-get($transitions, $key);
+}
+
+@function z($key) {
+  @return map-get($z, $key);
+}
+
+@function breakpoint($key) {
+  @return map-get($breakpoints, $key);
+}
+
+@function panel($key) {
+  @return map-get($panels, $key);
+}
+
+@function size($key) {
+  @return map-get($sizing, $key);
+}
+
+@function keyframe($key) {
+  @return map-get($keyframes, $key);
+}
+
+@function type($key) {
+  @return map-get($type, $key);
+}
+
+/// ============================================================================
+/// RESPONSIVE BREAKPOINTS
+/// ============================================================================
+
+@mixin respond-to($breakpoint) {
+  @if map-has-key($breakpoints, $breakpoint) {
+    @media (min-width: breakpoint($breakpoint)) {
+      @content;
+    }
+  } @else {
+    @warn "Unknown breakpoint: #{$breakpoint}";
+  }
+}
+
+@mixin respond-until($breakpoint) {
+  @if map-has-key($breakpoints, $breakpoint) {
+    @media (max-width: breakpoint($breakpoint) - 1px) {
+      @content;
+    }
+  } @else {
+    @warn "Unknown breakpoint: #{$breakpoint}";
+  }
+}
+
+/// ============================================================================
+/// LAYOUT HELPERS
+/// ============================================================================
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@mixin flex-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+@mixin flex-column($gap: 0) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+}
+
+@mixin panel-base($bg: color(p1), $border: color(b1)) {
+  background: $bg;
+  border: 1px solid $border;
+  border-radius: radius(lg);
+}
+
+@mixin card-base($elevation: 1) {
+  @if $elevation == 1 {
+    background: color(p2);
+    border: 1px solid color(b1);
+  } @else if $elevation == 2 {
+    background: color(p3);
+    border: 1px solid color(b2);
+  } @else if $elevation == 3 {
+    background: color(p4);
+    border: 1px solid color(b3);
+  }
+  border-radius: radius(lg);
+  box-shadow: shadow(md);
+}
+
+@mixin glass($opacity: 0.85, $blur: 12px) {
+  background: rgba(color(bg), $opacity);
+  backdrop-filter: blur($blur) saturate(180%);
+  -webkit-backdrop-filter: blur($blur) saturate(180%);
+  border: 1px solid color(b2);
+}
+
+/// ============================================================================
+/// TYPOGRAPHY HELPERS
+/// ============================================================================
+
+@mixin text-truncate($lines: 1) {
+  @if $lines == 1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  } @else {
+    display: -webkit-box;
+    -webkit-line-clamp: $lines;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+@mixin apply-type($key) {
+  $style: type($key);
+  font-size: map-get($style, size);
+  line-height: map-get($style, line);
+  font-weight: map-get($style, weight);
+  letter-spacing: map-get($style, letter);
+}
+
+// Semantic type mixins
+@mixin heading-xl {
+  @include apply-type(display-xl);
+}
+@mixin heading-lg {
+  @include apply-type(display-lg);
+}
+@mixin heading-md {
+  @include apply-type(display-md);
+}
+@mixin heading-sm {
+  @include apply-type(display-sm);
+}
+@mixin heading-1 {
+  @include apply-type(h1);
+}
+@mixin heading-2 {
+  @include apply-type(h2);
+}
+@mixin heading-3 {
+  @include apply-type(h3);
+}
+@mixin body-lg {
+  @include apply-type(body-lg);
+}
+@mixin body-md {
+  @include apply-type(body-md);
+}
+@mixin body-sm {
+  @include apply-type(body-sm);
+}
+@mixin body-xs {
+  @include apply-type(body-xs);
+}
+@mixin label-lg {
+  @include apply-type(label-lg);
+}
+@mixin label-md {
+  @include apply-type(label-md);
+}
+@mixin label-sm {
+  @include apply-type(label-sm);
+}
+@mixin label-xs {
+  @include apply-type(label-xs);
+}
+@mixin data-lg {
+  @include apply-type(data-lg);
+}
+@mixin data-md {
+  @include apply-type(data-md);
+}
+@mixin data-sm {
+  @include apply-type(data-sm);
+}
+@mixin data-xs {
+  @include apply-type(data-xs);
+}
+@mixin data-2xs {
+  @include apply-type(data-2xs);
+}
+
+/// ============================================================================
+/// INTERACTION STATES
+/// ============================================================================
+
+@mixin interactive(
+  $hover-bg: color(p3),
+  $hover-border: color(b2),
+  $active-bg: color(p2),
+  $focus-color: a1
+) {
+  transition:
+    background-color transition(base),
+    border-color transition(base),
+    color transition(base),
+    box-shadow transition(base);
+
+  &:hover:not(:disabled) {
+    background: $hover-bg;
+    border-color: $hover-border;
+  }
+
+  &:active:not(:disabled) {
+    background: $active-bg;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: shadow(focus-#{$focus-color});
+    border-color: color(#{$focus-color});
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+@mixin interactive-accent(
+  $bg: color(a2),
+  $hover-bg: color(a1),
+  $text: #fff,
+  $radius: radius(md)
+) {
+  background: $bg;
+  color: $text;
+  border: none;
+  border-radius: $radius;
+  font-family: font(ui);
+  font-weight: font(weight-semibold);
+  transition:
+    background-color transition(base),
+    opacity transition(base),
+    box-shadow transition(base);
+
+  &:hover:not(:disabled) {
+    background: $hover-bg;
+  }
+
+  &:active:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: shadow(glow-a);
+  }
+}
+
+@mixin interactive-ghost(
+  $hover-bg: color(p3),
+  $hover-color: color(t1),
+  $color: color(t2),
+  $border: color(b1),
+  $radius: radius(md)
+) {
+  background: transparent;
+  color: $color;
+  border: 1px solid $border;
+  border-radius: $radius;
+  font-family: font(ui);
+  font-weight: font(weight-medium);
+  transition:
+    background-color transition(base),
+    color transition(base),
+    border-color transition(base);
+
+  &:hover:not(:disabled) {
+    background: $hover-bg;
+    color: $hover-color;
+    border-color: color(b2);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: shadow(glow-a);
+    border-color: color(a1);
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+@mixin interactive-danger($radius: radius(md)) {
+  @include interactive-ghost(
+    rgba(color(e1), 0.08),
+    color(e1),
+    color(e1),
+    color(b1),
+    $radius
+  );
+
+  &:hover:not(:disabled) {
+    border-color: color(e1);
+  }
+
+  &:focus-visible {
+    box-shadow: shadow(focus-e);
+    border-color: color(e1);
+  }
+}
+
+/// ============================================================================
+/// FORM ELEMENTS
+/// ============================================================================
+
+@mixin input-base(
+  $height: size(input-h),
+  $bg: color(p2),
+  $border: color(b1),
+  $radius: radius(md),
+  $placeholder-color: color(t4)
+) {
+  width: 100%;
+  height: $height;
+  padding: 0 space(3);
+  background: $bg;
+  border: 1px solid $border;
+  border-radius: $radius;
+  color: color(t1);
+  font-family: font(mono);
+  font-size: 0.8125rem;
+  outline: none;
+  transition:
+    border-color transition(fast),
+    box-shadow transition(fast),
+    background-color transition(fast);
+
+  &::placeholder {
+    color: $placeholder-color;
+  }
+
+  &:hover:not(:disabled):not(:focus) {
+    border-color: color(b2);
+  }
+
+  &:focus {
+    border-color: color(g1);
+    box-shadow: shadow(glow-g);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: color(p1);
+  }
+
+  &::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235e738f' stroke-width='2'%3E%3Cpath d='M18 6L6 18M6 6l12 12'/%3E%3C/svg%3E");
+    background-size: contain;
+    cursor: pointer;
+  }
+}
+
+@mixin textarea-base($min-height: 80px) {
+  @include input-base($height: auto, $padding-y: space(3));
+  min-height: $min-height;
+  padding: space(3);
+  resize: none;
+  line-height: 1.6;
+}
+
+@mixin slider-base($thumb-color: color(a1)) {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: size(slider-h);
+  border-radius: radius(sm);
+  background: color(b2);
+  outline: none;
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: size(thumb-size);
+    height: size(thumb-size);
+    border-radius: radius(circle);
+    background: $thumb-color;
+    cursor: pointer;
+    border: 2px solid color(p1);
+    transition: transform transition(fast), box-shadow transition(fast);
+  }
+
+  &::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+    box-shadow: 0 0 0 4px rgba(#{$thumb-color}, 0.2);
+  }
+
+  &::-moz-range-thumb {
+    width: size(thumb-size);
+    height: size(thumb-size);
+    border-radius: radius(circle);
+    background: $thumb-color;
+    cursor: pointer;
+    border: 2px solid color(p1);
+  }
+}
+
+@mixin select-base(
+  $bg: color(p2),
+  $border: color(b1),
+  $icon-color: color(t3)
+) {
+  @include input-base($bg: $bg, $border: $border);
+  padding-right: space(10);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235e738f' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right space(3) center;
+  cursor: pointer;
+  appearance: none;
+
+  &:focus {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2314b8a6' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  }
+}
+
+/// ============================================================================
+/// ANIMATIONS
+/// ============================================================================
+
+@mixin animate-spin {
+  animation: spin 1s linear infinite;
+  @include keyframe(spin);
+}
+
+@mixin animate-pulse($color: color(g1)) {
+  animation: pulse 2s ease-in-out infinite;
+  @include keyframe(pulse);
+}
+
+@mixin animate-fade-up($delay: 0, $duration: 200ms) {
+  animation: fadeUp $duration ease-out $delay forwards;
+  opacity: 0;
+  @include keyframe(fade-up);
+}
+
+@mixin animate-fade-down($delay: 0, $duration: 200ms) {
+  animation: fadeDown $duration ease-out $delay forwards;
+  opacity: 0;
+  @include keyframe(fade-down);
+}
+
+@mixin animate-fade-in($delay: 0, $duration: 200ms) {
+  animation: fadeIn $duration ease-out $delay forwards;
+  opacity: 0;
+  @include keyframe(fade-in);
+}
+
+@mixin animate-slide-up($delay: 0, $duration: 240ms) {
+  animation: slideUp $duration ease-out $delay forwards;
+  opacity: 0;
+  @include keyframe(slide-up);
+}
+
+@mixin animate-slide-down($delay: 0, $duration: 240ms) {
+  animation: slideDown $duration ease-out $delay forwards;
+  opacity: 0;
+  @include keyframe(slide-down);
+}
+
+@mixin animate-scale-in($delay: 0, $duration: 200ms) {
+  animation: scaleIn $duration ease-out $delay forwards;
+  opacity: 0;
+  @include keyframe(scale-in);
+}
+
+/// ============================================================================
+/// UTILITY MIXINS
+/// ============================================================================
+
+@mixin visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@mixin truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@mixin absolute-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+@mixin absolute-full {
+  position: absolute;
+  inset: 0;
+}
+
+@mixin gradient-text($from: color(a1), $to: color(g1)) {
+  background: linear-gradient(135deg, $from, $to);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@mixin badge(
+  $bg: color(a3),
+  $color: color(a1),
+  $border: color(a4),
+  $radius: radius(pill)
+) {
+  display: inline-flex;
+  align-items: center;
+  padding: space(1) space(3);
+  font-size: 0.625rem;
+  font-weight: font(weight-semibold);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-family: font(mono);
+  background: $bg;
+  color: $color;
+  border: 1px solid $border;
+  border-radius: $radius;
+}
+
+@mixin status-indicator(
+  $color: color(g1),
+  $size: 8px,
+  $pulse: false
+) {
+  width: $size;
+  height: $size;
+  border-radius: radius(circle);
+  background: $color;
+  flex-shrink: 0;
+
+  @if $pulse {
+    @include animate-pulse($color);
+  }
+}
+
+@mixin elevation($level) {
+  @if $level == 1 {
+    box-shadow: shadow(xs);
+  } @else if $level == 2 {
+    box-shadow: shadow(sm);
+  } @else if $level == 3 {
+    box-shadow: shadow(md);
+  } @else if $level == 4 {
+    box-shadow: shadow(lg);
+  } @else if $level == 5 {
+    box-shadow: shadow(xl);
+  }
+}
+
+@mixin scrollbar-thin($thumb-color: color(b2), $track-color: transparent) {
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: $track-color;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: $thumb-color;
+    border-radius: 3px;
+    border: 2px solid color(bg);
+    min-height: 30px;
+  }
+  &::-webkit-scrollbar-thumb:hover {
+    background: color(b3);
+  }
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  scrollbar-width: thin;
+  scrollbar-color: $thumb-color transparent;
+}
+
+/// ============================================================================
+/// COMPONENT-SPECIFIC MIXINS
+/// ============================================================================
+
+@mixin dropdown-menu(
+  $bg: color(p1),
+  $border: color(b2),
+  $radius: radius(xl),
+  $shadow: shadow(lg)
+) {
+  background: $bg;
+  border: 1px solid $border;
+  border-radius: $radius;
+  box-shadow: $shadow;
+  padding: space(2);
+  min-width: 220px;
+  @include animate-scale-in(0, 120ms);
+}
+
+@mixin dropdown-item(
+  $hover-bg: color(a2),
+  $hover-color: #fff,
+  $color: color(t2),
+  $radius: radius(md)
+) {
+  display: flex;
+  align-items: center;
+  gap: space(3);
+  padding: space(2) space(3);
+  border-radius: $radius;
+  color: $color;
+  font-family: font(ui);
+  font-size: 0.875rem;
+  font-weight: font(weight-medium);
+  white-space: nowrap;
+  transition:
+    background-color transition(fast),
+    color transition(fast);
+
+  &:hover:not(.disabled),
+  &:focus:not(.disabled) {
+    background: $hover-bg;
+    color: $hover-color;
+  }
+
+  &.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+}
+
+@mixin tooltip(
+  $bg: color(p4),
+  $color: color(t1),
+  $radius: radius(sm),
+  $shadow: shadow(md)
+) {
+  position: absolute;
+  z-index: z(tooltip);
+  padding: space(2) space(3);
+  background: $bg;
+  color: $color;
+  font-family: font(ui);
+  font-size: 0.75rem;
+  font-weight: font(weight-medium);
+  border-radius: $radius;
+  box-shadow: $shadow;
+  white-space: nowrap;
+  pointer-events: none;
+  @include animate-scale-in(0, 100ms);
+}

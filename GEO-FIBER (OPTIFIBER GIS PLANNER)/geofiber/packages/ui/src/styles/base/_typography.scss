@@ -1,0 +1,113 @@
+// ════════════════════════════════════════════════════════════════════════════
+// GEO-FIBER — Typography
+// Type scale, font loading, and text utilities.
+// ════════════════════════════════════════════════════════════════════════════
+
+@use '../abstracts/tokens' as *;
+
+// ─── Font Face Declarations ───────────────────────────────────────────────
+// Fonts are loaded via @font-face in index.html or via Google Fonts in globals.css
+// This file defines the typographic scale and utilities.
+
+// ─── Semantic Type Classes ─────────────────────────────────────────────────
+// These map to the type scale in _tokens.scss
+
+.text-display-xl { @include apply-type(display-xl); }
+.text-display-lg { @include apply-type(display-lg); }
+.text-display-md { @include apply-type(display-md); }
+.text-display-sm { @include apply-type(display-sm); }
+
+.text-h1 { @include apply-type(h1); }
+.text-h2 { @include apply-type(h2); }
+.text-h3 { @include apply-type(h3); }
+
+.text-body-lg { @include apply-type(body-lg); }
+.text-body-md { @include apply-type(body-md); }
+.text-body-sm { @include apply-type(body-sm); }
+.text-body-xs { @include apply-type(body-xs); }
+
+.text-label-lg { @include apply-type(label-lg); }
+.text-label-md { @include apply-type(label-md); }
+.text-label-sm { @include apply-type(label-sm); }
+.text-label-xs { @include apply-type(label-xs); }
+
+.text-data-lg { @include apply-type(data-lg); }
+.text-data-md { @include apply-type(data-md); }
+.text-data-sm { @include apply-type(data-sm); }
+.text-data-xs { @include apply-type(data-xs); }
+.text-data-2xs { @include apply-type(data-2xs); }
+
+// ─── Weight Utilities ──────────────────────────────────────────────────────
+.font-light      { font-weight: font(weight-light); }
+.font-regular    { font-weight: font(weight-regular); }
+.font-medium     { font-weight: font(weight-medium); }
+.font-semibold   { font-weight: font(weight-semibold); }
+.font-bold       { font-weight: font(weight-bold); }
+
+.font-ui         { font-family: font(ui); }
+.font-mono       { font-family: font(mono); }
+
+// ─── Color Utilities ───────────────────────────────────────────────────────
+.text-t1 { color: color(t1); }
+.text-t2 { color: color(t2); }
+.text-t3 { color: color(t3); }
+.text-t4 { color: color(t4); }
+
+.text-a1 { color: color(a1); }
+.text-a2 { color: color(a2); }
+.text-g1 { color: color(g1); }
+.text-g2 { color: color(g2); }
+.text-w1 { color: color(w1); }
+.text-e1 { color: color(e1); }
+.text-olt { color: color(olt); }
+.text-spl { color: color(spl); }
+.text-ont { color: color(ont); }
+.text-jnc { color: color(jnc); }
+
+// ─── Special Text Styles ──────────────────────────────────────────────────
+.text-label {
+  @include apply-type(label-md);
+}
+
+.text-caption {
+  @include apply-type(label-xs);
+}
+
+.text-code {
+  font-family: font(mono);
+  font-size: 0.875em;
+  background: color(p3);
+  padding: 0.125em 0.375em;
+  border-radius: radius(sm);
+}
+
+.text-truncate {
+  @include text-truncate(1);
+}
+
+.text-truncate-2 {
+  @include text-truncate(2);
+}
+
+.text-truncate-3 {
+  @include text-truncate(3);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+// ─── Gradient Text ─────────────────────────────────────────────────────────
+.text-gradient-brand {
+  @include gradient-text(color(a1), color(g1));
+}
+
+.text-gradient-warn {
+  @include gradient-text(color(w1), #ff8c00);
+}
+
+// ─── Selection Style ───────────────────────────────────────────────────────
+::selection {
+  background: color(a3);
+  color: color(a1);
+}

@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GEO-FIBER v3.0 — OptiFiber GIS Planner</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#06090f;--p1:#0b1018;--p2:#0f1620;--p3:#131d28;--p4:#182436;
+  --b1:#1a2840;--b2:#1f3050;--b3:#243a5e;
+  --t1:#dce8f5;--t2:#7a9ab8;--t3:#445d76;--t4:#253444;
+  --a1:#5b7fff;--a2:#4466ee;--a3:rgba(91,127,255,.1);
+  --g1:#00e8b4;--g2:#00ba90;--g3:rgba(0,232,180,.08);
+  --olt:#f5a623;--spl:#5b7fff;--ont:#22d67a;--jnc:#c084fc;
+  --warn:#f5a623;--err:#f05050;--ok:#22d67a;
+  --ui:'Space Grotesk',sans-serif;--mono:'IBM Plex Mono',monospace;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t1);font-family:var(--ui)}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:2px}
+
+/* ══ LAYOUT ══ */
+.app{display:flex;height:100vh;width:100vw;flex-direction:column}
+.topbar{height:44px;min-height:44px;background:var(--p1);border-bottom:1px solid var(--b1);display:flex;align-items:center;padding:0 16px;gap:16px;z-index:200;flex-shrink:0}
+.main{display:flex;flex:1;overflow:hidden}
+
+/* ══ TOPBAR ══ */
+.brand{display:flex;align-items:center;gap:10px}
+.brand-ico{width:28px;height:28px;background:linear-gradient(135deg,var(--a1),var(--g1));border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand-ico svg{width:15px;height:15px}
+.brand-name{font-size:14px;font-weight:700;letter-spacing:3px;text-transform:uppercase;background:linear-gradient(90deg,var(--a1),var(--g1));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.brand-ver{font-size:9px;font-family:var(--mono);color:var(--t3);border:1px solid var(--b2);padding:2px 6px;border-radius:3px;margin-left:2px;-webkit-text-fill-color:var(--t3)}
+.top-sep{width:1px;height:20px;background:var(--b1)}
+.top-title{font-size:13px;font-weight:500;color:var(--t2);letter-spacing:.5px}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.ai-status{display:flex;align-items:center;gap:7px;padding:5px 12px;border:1px solid rgba(91,127,255,.3);border-radius:20px;background:rgba(91,127,255,.06)}
+.ai-dot{width:7px;height:7px;border-radius:50%;background:var(--g1);animation:pls 2s infinite;flex-shrink:0}
+.ai-txt{font-size:10px;font-family:var(--mono);color:var(--g1);letter-spacing:1px}
+@keyframes pls{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,232,180,.4)}50%{opacity:.7;box-shadow:0 0 0 4px rgba(0,232,180,0)}}
+.btn-sign{padding:5px 14px;background:transparent;border:1px solid var(--b2);border-radius:5px;color:var(--t2);font-family:var(--ui);font-size:12px;font-weight:600;cursor:pointer;transition:all .15s;letter-spacing:.5px}
+.btn-sign:hover{border-color:var(--a1);color:var(--a1)}
+
+/* ══ LEFT PANEL ══ */
+.pl{width:222px;min-width:222px;background:var(--p1);border-right:1px solid var(--b1);display:flex;flex-direction:column;overflow-y:auto;z-index:100}
+.psec{padding:10px 12px;border-bottom:1px solid var(--b1);flex-shrink:0}
+.phead{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--t3);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.phead-add{width:16px;height:16px;border-radius:3px;border:1px solid var(--b2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--t3);font-size:12px;line-height:1;transition:all .15s}
+.phead-add:hover{border-color:var(--g1);color:var(--g1)}
+
+/* layers */
+.layer{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:6px;cursor:pointer;transition:all .15s;margin-bottom:3px}
+.layer:hover{background:var(--p3)}
+.layer.on{background:var(--p3)}
+.layer-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ld-map{background:var(--g1)}
+.ld-osm{background:var(--a1)}
+.ld-heat{background:var(--jnc)}
+.ld-dim{background:var(--t4)}
+.layer-name{font-size:12px;font-weight:500;color:var(--t2);flex:1;transition:color .15s}
+.layer.on .layer-name{color:var(--t1)}
+.layer-tog{width:24px;height:14px;border-radius:7px;background:var(--b1);position:relative;flex-shrink:0;cursor:pointer;transition:background .2s}
+.layer-tog.on{background:var(--g2)}
+.layer-tog::after{content:'';position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:#fff;transition:left .2s}
+.layer-tog.on::after{left:12px}
+
+/* link filters */
+.ftag-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.ftag{padding:3px 9px;border-radius:12px;font-size:10px;font-weight:600;font-family:var(--mono);border:1px solid var(--b2);cursor:pointer;color:var(--t3);transition:all .15s}
+.ftag.on{border-color:var(--a1);color:var(--a1);background:var(--a3)}
+.slider-wrap{margin-bottom:4px}
+.slider-lbl{display:flex;justify-content:space-between;font-size:10px;color:var(--t3);font-family:var(--mono);margin-bottom:5px}
+.slider-lbl span{color:var(--t2)}
+input[type=range]{width:100%;-webkit-appearance:none;height:3px;border-radius:2px;background:var(--b2);outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--a1);cursor:pointer;border:2px solid var(--p1);transition:transform .15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+
+/* tools */
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.tbtn{display:flex;align-items:center;gap:6px;padding:7px 9px;background:var(--p2);border:1px solid var(--b1);border-radius:6px;color:var(--t3);font-family:var(--ui);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;width:100%;letter-spacing:.3px}
+.tbtn:hover{border-color:var(--b2);color:var(--t2)}
+.tbtn.on{border-color:var(--a1);color:var(--a1);background:var(--a3)}
+.tbtn.danger{color:var(--err)}
+.tbtn.danger:hover{border-color:var(--err);background:rgba(240,80,80,.06)}
+.tdot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.d-s{background:var(--t3)}.d-o{background:var(--olt)}.d-sp{background:var(--spl)}
+.d-n{background:var(--ont)}.d-j{background:var(--jnc)}
+.d-f{background:var(--g1);border-radius:2px;height:2px;width:10px}
+.d-r{background:linear-gradient(90deg,var(--g1),var(--a1));border-radius:2px;height:2px;width:10px}
+
+/* NL query */
+.nl-box{background:var(--p2);border:1px solid var(--b1);border-radius:7px;overflow:hidden;margin-bottom:8px}
+.nl-label{padding:6px 10px;font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--t3);border-bottom:1px solid var(--b1);background:var(--p3)}
+textarea.nl-inp{width:100%;padding:9px 10px;background:transparent;border:none;color:var(--t2);font-family:var(--mono);font-size:10.5px;resize:none;outline:none;min-height:72px;line-height:1.5}
+textarea.nl-inp::placeholder{color:var(--t4)}
+.nl-btn{width:100%;padding:8px;background:linear-gradient(90deg,var(--a2),rgba(91,127,255,.7));border:none;color:#fff;font-family:var(--ui);font-size:11px;font-weight:700;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:opacity .15s;display:flex;align-items:center;justify-content:center;gap:7px}
+.nl-btn:hover{opacity:.85}
+.nl-btn:disabled{opacity:.4;cursor:not-allowed}
+.nl-out{padding:8px 10px;font-size:10px;font-family:var(--mono);color:var(--t3);line-height:1.5;min-height:36px;border-top:1px solid var(--b1)}
+
+/* ══ MAP ══ */
+.mw{flex:1;position:relative;overflow:hidden}
+#map{width:100%;height:100%;background:#04070c}
+.map-loader{position:absolute;inset:0;background:rgba(4,7,12,.85);display:none;align-items:center;justify-content:center;z-index:999;flex-direction:column;gap:14px;backdrop-filter:blur(6px)}
+.spin{width:36px;height:36px;border:2px solid var(--b2);border-top-color:var(--g1);border-radius:50%;animation:spin .9s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ltxt{font-family:var(--mono);font-size:11px;color:var(--g1);letter-spacing:1px}
+.lsub{font-family:var(--mono);font-size:9px;color:var(--t3);margin-top:2px}
+
+/* init screen */
+.init-screen{position:absolute;inset:0;background:rgba(4,7,12,.95);display:flex;align-items:center;justify-content:center;z-index:800;flex-direction:column;gap:6px;backdrop-filter:blur(10px)}
+.init-ico{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,rgba(91,127,255,.2),rgba(0,232,180,.2));border:1px solid var(--b2);display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.init-ico svg{width:32px;height:32px}
+.init-title{font-size:20px;font-weight:700;color:var(--t1);letter-spacing:1px}
+.init-sub{font-size:12px;color:var(--t3);font-family:var(--mono);margin-bottom:16px}
+.init-btn{padding:12px 32px;background:linear-gradient(90deg,var(--a1),var(--g1));border:none;border-radius:8px;color:#06090f;font-family:var(--ui);font-size:14px;font-weight:700;cursor:pointer;letter-spacing:1px;transition:opacity .2s;display:flex;align-items:center;gap:9px}
+.init-btn:hover{opacity:.88}
+.init-btn svg{width:16px;height:16px}
+
+/* snap badge */
+.snap-badge{position:absolute;top:14px;left:50%;transform:translateX(-50%);padding:6px 16px;background:var(--p1);border:1px solid var(--a1);border-radius:20px;font-size:10px;font-family:var(--mono);color:var(--a1);z-index:600;display:none;pointer-events:none;letter-spacing:1px}
+.del-badge{border-color:var(--err);color:var(--err)}
+
+/* bottom toolbar */
+.toolbar{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:2px;background:var(--p1);border:1px solid var(--b2);border-radius:10px;padding:4px;z-index:500;box-shadow:0 4px 24px rgba(0,0,0,.5)}
+.tbar-btn{padding:7px 16px;border-radius:7px;border:none;background:transparent;color:var(--t2);font-family:var(--ui);font-size:11px;font-weight:600;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:all .15s;display:flex;align-items:center;gap:6px}
+.tbar-btn:hover{background:var(--p3);color:var(--t1)}
+.tbar-btn.on{background:var(--p3);color:var(--a1)}
+.tbar-sep{width:1px;height:20px;background:var(--b1);margin:0 3px}
+.tbar-btn svg{width:13px;height:13px}
+.export-btn{color:var(--g1);border:1px solid rgba(0,232,180,.2)}
+.export-btn:hover{background:var(--g3);color:var(--g1)}
+
+/* export dropdown */
+.exp-drop{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--p1);border:1px solid var(--b2);border-radius:8px;overflow:hidden;display:none;z-index:700;min-width:160px;margin-bottom:6px;box-shadow:0 4px 24px rgba(0,0,0,.5)}
+.exp-drop.show{display:block}
+.exp-item{padding:9px 14px;font-size:12px;font-weight:600;color:var(--t2);cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .1s}
+.exp-item:hover{background:var(--p3);color:var(--t1)}
+.exp-item svg{width:13px;height:13px;color:var(--g1)}
+
+/* mapbar */
+.mapbar{position:absolute;bottom:0;left:0;right:0;height:26px;background:rgba(4,7,12,.95);border-top:1px solid var(--b1);display:flex;align-items:center;padding:0 12px;gap:16px;font-size:9px;font-family:var(--mono);color:var(--t3);z-index:500}
+.mb-item{display:flex;align-items:center;gap:5px}
+.mb-dot{width:5px;height:5px;border-radius:50%;background:var(--g1);animation:pls 3s infinite}
+.mb-val{color:var(--t2)}
+.mb-right{margin-left:auto;display:flex;gap:14px}
+.render-badge{padding:1px 6px;border-radius:3px;border:1px solid var(--b2);font-size:8px;color:var(--t3);letter-spacing:1px}
+.render-badge.on{border-color:var(--g1);color:var(--g1)}
+
+/* ══ RIGHT PANEL ══ */
+.pr{width:268px;min-width:268px;background:var(--p1);border-left:1px solid var(--b1);display:flex;flex-direction:column;overflow-y:auto;z-index:100}
+
+/* AI insight */
+.insight-head{padding:12px 14px;border-bottom:1px solid var(--b1);flex-shrink:0}
+.insight-title-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.insight-title{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;color:var(--a1);letter-spacing:1.5px;text-transform:uppercase}
+.insight-title::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--a1);flex-shrink:0}
+.heur-badge{font-size:9px;font-family:var(--mono);padding:2px 8px;border-radius:3px;background:rgba(91,127,255,.12);border:1px solid rgba(91,127,255,.3);color:var(--a1)}
+.insight-txt{font-size:11.5px;color:var(--t2);line-height:1.65;font-style:italic;min-height:42px}
+.rerun-btn{width:100%;margin-top:10px;padding:8px;background:rgba(91,127,255,.1);border:1px solid rgba(91,127,255,.25);border-radius:7px;color:var(--a1);font-family:var(--ui);font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.5px;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.rerun-btn:hover{background:rgba(91,127,255,.18);border-color:var(--a1)}
+.rerun-btn:disabled{opacity:.4;cursor:not-allowed}
+.rerun-btn svg{width:12px;height:12px}
+
+/* health + metrics */
+.rsec{padding:10px 14px;border-bottom:1px solid var(--b1);flex-shrink:0}
+.rsec-title{font-size:9px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--t3);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.rsec-link{font-size:9px;color:var(--a1);cursor:pointer;letter-spacing:.5px;text-transform:uppercase}
+.rsec-link:hover{text-decoration:underline}
+
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mcard{background:var(--p2);border:1px solid var(--b1);border-radius:7px;padding:10px 12px}
+.mval{font-family:var(--mono);font-size:22px;font-weight:400;color:var(--t1);line-height:1;margin-bottom:4px}
+.mval.accent{color:var(--a1)}
+.mval.green{color:var(--g1)}
+.mlbl{font-size:8px;color:var(--t3);letter-spacing:2px;text-transform:uppercase;font-weight:600}
+
+/* constraints */
+.cbar-wrap{margin-bottom:9px}
+.cbar-head{display:flex;justify-content:space-between;font-size:10px;margin-bottom:5px;font-family:var(--mono)}
+.cbar-name{color:var(--t2)}
+.cbar-pct{color:var(--t1);font-weight:500}
+.cbar-track{height:5px;background:var(--b1);border-radius:3px;overflow:hidden}
+.cbar-fill{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.34,1.56,.64,1)}
+.c-blue{background:linear-gradient(90deg,var(--a2),var(--a1))}
+.c-green{background:linear-gradient(90deg,var(--g2),var(--g1))}
+.c-warn{background:linear-gradient(90deg,#cc7a00,var(--warn))}
+
+/* results tabs */
+.rtabs{display:flex;border-bottom:1px solid var(--b1);flex-shrink:0}
+.rtab{flex:1;padding:10px 6px;text-align:center;font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+.rtab.on{color:var(--g1);border-bottom-color:var(--g1)}
+.rtab-content{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:7px}
+.rtab-content:not(.show){display:none}
+
+/* result cards */
+.rcard{background:var(--p2);border:1px solid var(--b1);border-radius:7px;padding:11px}
+.rctitle{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--g1);margin-bottom:8px}
+.rrow{display:flex;justify-content:space-between;font-size:11px;padding:3px 0;color:var(--t3);font-family:var(--mono);border-bottom:1px solid rgba(26,40,64,.5)}
+.rrow:last-child{border-bottom:none}
+.rval{color:var(--t1)}
+.rpath{font-size:10px;font-family:var(--mono);color:var(--t3);padding:3px 0;display:flex;align-items:center;gap:6px}
+
+/* validation */
+.vcard{padding:9px 10px;background:var(--p2);border-radius:6px;border-left:3px solid var(--b1);display:flex;align-items:flex-start;gap:8px;font-size:11px}
+.vcard.ok{border-left-color:var(--ok)}
+.vcard.warn{border-left-color:var(--warn)}
+.vcard.err{border-left-color:var(--err)}
+.vtxt{color:var(--t2);line-height:1.5}
+.vtxt strong{color:var(--t1)}
+
+/* popup */
+.np{min-width:170px;padding:4px}
+.np-t{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--g1);margin-bottom:8px}
+.np-r{display:flex;justify-content:space-between;font-size:11px;font-family:var(--mono);margin-bottom:3px;color:var(--t3);gap:12px}
+.np-r span{color:var(--t1)}
+.np-r select{background:var(--p2);border:1px solid var(--b2);color:var(--t1);font-family:var(--mono);font-size:11px;border-radius:4px;padding:1px 4px}
+.np-del{margin-top:8px;padding:4px 10px;background:transparent;border:1px solid var(--err);color:var(--err);border-radius:5px;font-size:10px;cursor:pointer;font-family:var(--mono);transition:background .15s}
+.np-del:hover{background:rgba(240,80,80,.1)}
+
+/* Leaflet overrides */
+.leaflet-tile{filter:brightness(.5) saturate(.5) hue-rotate(200deg)}
+.leaflet-control-zoom{border:1px solid var(--b1) !important}
+.leaflet-control-zoom a{background:var(--p1) !important;color:var(--t2) !important;border-color:var(--b1) !important;font-size:16px !important}
+.leaflet-control-zoom a:hover{background:var(--p2) !important;color:var(--a1) !important}
+.leaflet-control-attribution{background:rgba(4,7,12,.85) !important;color:var(--t4) !important;font-size:8px !important}
+.leaflet-control-attribution a{color:var(--t3) !important}
+.leaflet-tooltip{background:var(--p2) !important;border:1px solid var(--b2) !important;color:var(--t1) !important;font-family:var(--mono) !important;font-size:10px !important;border-radius:5px !important;box-shadow:none !important;padding:3px 8px !important}
+.leaflet-tooltip::before{display:none}
+.leaflet-popup-content-wrapper{background:var(--p1) !important;border:1px solid var(--b2) !important;border-radius:9px !important;color:var(--t1) !important;box-shadow:0 8px 32px rgba(0,0,0,.6) !important}
+.leaflet-popup-tip{background:var(--p1) !important}
+.leaflet-popup-close-button{color:var(--t3) !important;font-size:16px !important;padding:4px 6px !important}
+
+/* heat legend */
+.hlgd{position:absolute;top:14px;right:14px;background:var(--p1);border:1px solid var(--b2);border-radius:8px;padding:10px 12px;z-index:600;display:none}
+.hlgd.show{display:block}
+.hlg-bar{width:110px;height:8px;border-radius:3px;background:linear-gradient(90deg,rgba(91,127,255,.3),rgba(0,232,180,.8));margin:5px 0}
+.hlg-row{display:flex;justify-content:space-between;font-size:9px;font-family:var(--mono);color:var(--t3)}
+
+/* toast */
+.toast{position:fixed;bottom:36px;left:50%;transform:translateX(-50%);background:var(--p1);border:1px solid var(--b2);border-radius:8px;padding:8px 18px;font-size:11px;font-family:var(--mono);z-index:9999;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;color:var(--t2)}
+.toast.show{opacity:1}
+.toast.ok{border-color:var(--g1);color:var(--g1)}
+.toast.warn{border-color:var(--warn);color:var(--warn)}
+.toast.err{border-color:var(--err);color:var(--err)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ══ TOPBAR ══ -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-ico">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#06090f" stroke-width="2.5" stroke-linecap="round">
+        <circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+        <path d="M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>
+      </svg>
+    </div>
+    <span class="brand-name">GEO-FIBER</span>
+    <span class="brand-ver">v3.0-AI</span>
+  </div>
+  <div class="top-sep"></div>
+  <span class="top-title">OptiFiber GIS Planner</span>
+  <div class="top-right">
+    <div class="ai-status">
+      <div class="ai-dot"></div>
+      <span class="ai-txt">AI CO-PROCESSOR ACTIVE</span>
+    </div>
+    <button class="btn-sign">Sign Out</button>
+  </div>
+</div>
+
+<div class="main">
+<!-- ══ LEFT PANEL ══ -->
+<div class="pl">
+
+  <!-- PROJECT LAYERS -->
+  <div class="psec">
+    <div class="phead">Project Layers <span class="phead-add">+</span></div>
+    <div class="layer on" onclick="toggleLayer(this,'map')">
+      <div class="layer-dot ld-map"></div>
+      <span class="layer-name">Active Map</span>
+      <div class="layer-tog on" id="lt-map"></div>
+    </div>
+    <div class="layer on" onclick="toggleLayer(this,'osm')">
+      <div class="layer-dot ld-osm"></div>
+      <span class="layer-name">OSM Vector Engine</span>
+      <div class="layer-tog on" id="lt-osm"></div>
+    </div>
+    <div class="layer" onclick="toggleLayer(this,'heat')">
+      <div class="layer-dot ld-heat"></div>
+      <span class="layer-name">Density Heatmap</span>
+      <div class="layer-tog" id="lt-heat"></div>
+    </div>
+    <div class="layer" onclick="toggleLayer(this,'val')">
+      <div class="layer-dot ld-dim"></div>
+      <span class="layer-name">Validation Layer</span>
+      <div class="layer-tog" id="lt-val"></div>
+    </div>
+  </div>
+
+  <!-- LINK FILTERS -->
+  <div class="psec">
+    <div class="phead">Link Filters</div>
+    <div style="font-size:10px;color:var(--t3);font-family:var(--mono);margin-bottom:5px">Cable Types</div>
+    <div class="ftag-row">
+      <span class="ftag on" data-ct="all" onclick="setCableType(this)">All</span>
+      <span class="ftag" data-ct="single" onclick="setCableType(this)">SMF</span>
+      <span class="ftag" data-ct="multi" onclick="setCableType(this)">MMF</span>
+      <span class="ftag" data-ct="micro" onclick="setCableType(this)">Micro</span>
+    </div>
+    <div class="slider-wrap">
+      <div class="slider-lbl">Max Distance <span id="dist-val">Any</span></div>
+      <input type="range" min="0" max="5000" step="100" value="0" id="dist-range" oninput="updateDistFilter(this.value)"/>
+    </div>
+  </div>
+
+  <!-- OSM FETCH -->
+  <div class="psec">
+    <div class="phead">OSM Data</div>
+    <div style="display:flex;gap:5px;margin-bottom:6px">
+      <input class="inp" id="loc-input" placeholder="Area / address..." value="Lagos Island, Lagos" style="flex:1;padding:6px 9px;background:var(--p2);border:1px solid var(--b1);border-radius:6px;color:var(--t1);font-family:var(--mono);font-size:10.5px;outline:none"/>
+      <button style="padding:6px 10px;background:var(--a2);border:none;border-radius:6px;color:#fff;font-family:var(--ui);font-size:11px;font-weight:700;cursor:pointer" onclick="geocode()">Go</button>
+    </div>
+    <div class="ftag-row">
+      <span class="ftag on" data-type="roads" onclick="toggleOSMType(this)">Roads</span>
+      <span class="ftag on" data-type="buildings" onclick="toggleOSMType(this)">Buildings</span>
+      <span class="ftag" data-type="poles" onclick="toggleOSMType(this)">Poles</span>
+      <span class="ftag" data-type="duct" onclick="toggleOSMType(this)">Ducts</span>
+    </div>
+    <div style="display:flex;gap:5px">
+      <button style="flex:1;padding:7px;background:var(--p2);border:1px solid var(--b2);border-radius:6px;color:var(--t2);font-family:var(--ui);font-size:11px;font-weight:600;cursor:pointer;transition:all .15s" onmouseover="this.style.borderColor='var(--g1)';this.style.color='var(--g1)'" onmouseout="this.style.borderColor='var(--b2)';this.style.color='var(--t2)'" onclick="fetchOSM()">Fetch OSM</button>
+      <button style="padding:7px 10px;background:transparent;border:1px solid var(--b1);border-radius:6px;color:var(--t3);font-family:var(--ui);font-size:11px;cursor:pointer" onclick="clearOSM()">✕</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:6px;font-size:9px;font-family:var(--mono);color:var(--t3)">
+      <div class="pdot2" id="osm-dot" style="width:5px;height:5px;border-radius:50%;background:var(--t4);flex-shrink:0"></div>
+      <span id="osm-txt">Ready</span>
+    </div>
+  </div>
+
+  <!-- TOOLS -->
+  <div class="psec">
+    <div class="phead">Tools <span style="font-size:9px;color:var(--a1);font-weight:400;font-family:var(--mono)" id="cur-tool">SELECT</span></div>
+    <div class="tools-grid">
+      <button class="tbtn on" data-tool="select" onclick="setTool('select')"><span class="tdot d-s"></span>Select</button>
+      <button class="tbtn" data-tool="fiber" onclick="setTool('fiber')"><span class="tdot d-f"></span>Fiber</button>
+      <button class="tbtn" data-tool="snap" onclick="setTool('snap')"><span class="tdot d-r"></span>Road Snap</button>
+      <button class="tbtn" data-tool="olt" onclick="setTool('olt')"><span class="tdot d-o"></span>OLT</button>
+      <button class="tbtn" data-tool="splitter" onclick="setTool('splitter')"><span class="tdot d-sp"></span>Splitter</button>
+      <button class="tbtn" data-tool="ont" onclick="setTool('ont')"><span class="tdot d-n"></span>ONT</button>
+      <button class="tbtn" data-tool="jnc" onclick="setTool('jnc')"><span class="tdot d-j"></span>Junction</button>
+      <button class="tbtn danger" data-tool="del" onclick="setTool('del')">✕ Delete</button>
+    </div>
+  </div>
+
+  <!-- GRAPH INTELLIGENCE -->
+  <div class="psec">
+    <div class="phead">Graph Intelligence</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px">
+      <div style="display:flex;align-items:center;gap:6px">
+        <div style="width:7px;height:7px;border-radius:50%;background:var(--g1);animation:pls 2s infinite;flex-shrink:0"></div>
+        <span style="font-size:10px;font-weight:700;color:var(--g1);letter-spacing:1px;font-family:var(--mono)">GEO-LLM AGENT</span>
+      </div>
+    </div>
+    <div class="nl-box">
+      <div class="nl-label">Query Engine (Natural Language)</div>
+      <textarea class="nl-inp" id="nl-inp" placeholder="e.g. 'Map all residential clusters in this view'&#10;'Find optimal splitter placement'&#10;'Calculate network coverage'"></textarea>
+      <button class="nl-btn" id="nl-btn" onclick="executeNLQuery()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><circle cx="8" cy="8" r="7"/><path d="M5.5 8h5M8 5.5v5"/></svg>
+        Execute Vector Query
+      </button>
+      <div class="nl-out" id="nl-out">"Agent can vectorize OSM tags, optimize Steiner Tree links, and assess network density..."</div>
+    </div>
+  </div>
+
+  <!-- DATABASES -->
+  <div class="psec">
+    <div class="phead">Databases <span class="phead-add">+</span></div>
+    <div style="font-size:10px;color:var(--t4);font-family:var(--mono);text-align:center;padding:8px 0">No databases connected</div>
+  </div>
+
+</div><!-- /pl -->
+
+<!-- ══ MAP ══ -->
+<div class="mw">
+  <div id="map"></div>
+
+  <!-- Init screen -->
+  <div class="init-screen" id="init-screen">
+    <div class="init-ico">
+      <svg viewBox="0 0 32 32" fill="none" stroke="url(#ig)" stroke-width="1.5" stroke-linecap="round">
+        <defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5b7fff"/><stop offset="100%" stop-color="#00e8b4"/></linearGradient></defs>
+        <circle cx="16" cy="16" r="4"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4"/>
+        <path d="M7.5 7.5l2.8 2.8M21.7 21.7l2.8 2.8M7.5 24.5l2.8-2.8M21.7 10.3l2.8-2.8"/>
+      </svg>
+    </div>
+    <div class="init-title">System Idle</div>
+    <div class="init-sub">NO ACTIVE PROJECT CONTEXT FOUND</div>
+    <button class="init-btn" onclick="initGrid()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="16" height="16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>
+      Initialize New Grid
+    </button>
+  </div>
+
+  <!-- Badges -->
+  <div class="snap-badge" id="snap-badge">⊕ ROAD-SNAP — click source → destination</div>
+  <div class="snap-badge del-badge" id="del-badge" style="display:none">✕ DELETE MODE — click node to remove</div>
+
+  <!-- Heat legend -->
+  <div class="hlgd" id="hlgd">
+    <div style="font-size:8px;font-weight:700;letter-spacing:2px;color:var(--t3);margin-bottom:4px">COVERAGE DENSITY</div>
+    <div class="hlg-bar"></div>
+    <div class="hlg-row"><span>Low</span><span>High</span></div>
+  </div>
+
+  <!-- Loader -->
+  <div class="map-loader" id="loader">
+    <div class="spin"></div>
+    <div class="ltxt" id="ltxt">Loading...</div>
+    <div class="lsub" id="lsub"></div>
+  </div>
+
+  <!-- Bottom Toolbar -->
+  <div class="toolbar">
+    <button class="tbar-btn on" id="tb-pan" onclick="setMapMode('pan')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 2v12M2 8h12"/></svg>PAN
+    </button>
+    <div class="tbar-sep"></div>
+    <button class="tbar-btn" onclick="runDijkstra()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="3" cy="3" r="2"/><circle cx="13" cy="13" r="2"/><path d="M3 5v6l10-3V9"/></svg>Shortest Path
+    </button>
+    <button class="tbar-btn" onclick="runMST()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="3" r="2"/><circle cx="3" cy="13" r="2"/><circle cx="13" cy="13" r="2"/><path d="M8 5l-5 6M8 5l5 6"/></svg>MST
+    </button>
+    <button class="tbar-btn" onclick="runAnalysis()">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M6 10V8M8 10V6M10 10V4"/></svg>Graph Calc
+    </button>
+    <div class="tbar-sep"></div>
+    <div style="position:relative">
+      <button class="tbar-btn export-btn" onclick="toggleExport()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 2v8M5 7l3 3 3-3M3 12h10"/></svg>Export
+        <svg viewBox="0 0 8 5" fill="currentColor" width="8" height="5"><path d="M0 0l4 5 4-5z"/></svg>
+      </button>
+      <div class="exp-drop" id="exp-drop">
+        <div class="exp-item" onclick="exportGeoJSON();toggleExport()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="var(--g1)" stroke-width="1.5" stroke-linecap="round" width="13" height="13"><rect x="2" y="2" width="10" height="10" rx="2"/><path d="M5 7h4M7 5v4"/></svg>GeoJSON
+        </div>
+        <div class="exp-item" onclick="exportCSV();toggleExport()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="var(--g1)" stroke-width="1.5" stroke-linecap="round" width="13" height="13"><path d="M2 4h10M2 7h10M2 10h6"/></svg>Node CSV
+        </div>
+        <div class="exp-item" onclick="exportReport();toggleExport()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="var(--g1)" stroke-width="1.5" stroke-linecap="round" width="13" height="13"><path d="M3 2h8v10H3zM5 5h4M5 7h4M5 9h2"/></svg>Full Report
+        </div>
+        <div class="exp-item" onclick="clearAll();toggleExport()" style="color:var(--err)">
+          <svg viewBox="0 0 14 14" fill="none" stroke="var(--err)" stroke-width="1.5" stroke-linecap="round" width="13" height="13"><path d="M2 2l10 10M12 2L2 12"/></svg>Clear Network
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status bar -->
+  <div class="mapbar">
+    <div class="mb-item"><div class="mb-dot"></div><span>RENDER: <span class="mb-val">WEBGL2</span></span></div>
+    <div class="mb-item">SESSION: <span class="mb-val" id="mb-session">--</span></div>
+    <div class="mb-item">EPS6: <span class="mb-val" id="mb-coords">6.4550, 3.3841</span></div>
+    <div class="mb-right">
+      <div>NODES: <span class="mb-val" id="mb-nodes">0</span></div>
+      <div>LINKS: <span class="mb-val" id="mb-links">0</span></div>
+      <div style="color:var(--g1)" id="mb-sync">Synced</div>
+      <div class="render-badge on">WEBGL2 85%</div>
+    </div>
+  </div>
+</div><!-- /mw -->
+
+<!-- ══ RIGHT PANEL ══ -->
+<div class="pr">
+
+  <!-- AI Optimization Insight -->
+  <div class="insight-head">
+    <div class="insight-title-row">
+      <div class="insight-title">AI Optimization Insight</div>
+      <span class="heur-badge" id="heur-badge">Heuristic —</span>
+    </div>
+    <div class="insight-txt" id="insight-txt"><em style="color:var(--t4)">"Waiting for graph vertices to perform topology analysis..."</em></div>
+    <button class="rerun-btn" id="rerun-btn" onclick="runOptimizer()">
+      <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="12" height="12"><path d="M12 2v4H8"/><path d="M2 12V8h4"/><path d="M12 6A6 6 0 0 0 3.5 3.5M2 8a6 6 0 0 0 8.5 2.5"/></svg>
+      Re-run AI Optimizer
+    </button>
+  </div>
+
+  <!-- AI Health + Metrics -->
+  <div class="rsec">
+    <div class="rsec-title">AI Health Score <span class="rsec-link" onclick="runAnalysis();switchRTab('results')">↗ Analysis</span></div>
+    <div class="metrics-grid">
+      <div class="mcard"><div class="mval accent" id="m-verts">0</div><div class="mlbl">Vertices</div></div>
+      <div class="mcard"><div class="mval accent" id="m-edges">0</div><div class="mlbl">Edges</div></div>
+      <div class="mcard"><div class="mval green" id="m-len">0.00</div><div class="mlbl">Length (km)</div></div>
+      <div class="mcard"><div class="mval" id="m-cost">₦0k</div><div class="mlbl">Cost Est.</div></div>
+    </div>
+  </div>
+
+  <!-- Network Constraints -->
+  <div class="rsec">
+    <div class="rsec-title">Network Constraints</div>
+    <div class="cbar-wrap">
+      <div class="cbar-head"><span class="cbar-name">Fiber Utilization</span><span class="cbar-pct" id="cp-fib">0%</span></div>
+      <div class="cbar-track"><div class="cbar-fill c-blue" id="cb-fib" style="width:0%"></div></div>
+    </div>
+    <div class="cbar-wrap">
+      <div class="cbar-head"><span class="cbar-name">Budget Efficiency</span><span class="cbar-pct" id="cp-bud">0%</span></div>
+      <div class="cbar-track"><div class="cbar-fill c-green" id="cb-bud" style="width:0%"></div></div>
+    </div>
+    <div class="cbar-wrap" style="margin-bottom:0">
+      <div class="cbar-head"><span class="cbar-name">Latency Target</span><span class="cbar-pct" id="cp-lat">0%</span></div>
+      <div class="cbar-track"><div class="cbar-fill c-warn" id="cb-lat" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- Tabs: Results / Validate / Chat -->
+  <div class="rtabs">
+    <div class="rtab on" data-tab="results" onclick="switchRTab('results')">Results</div>
+    <div class="rtab" data-tab="validate" onclick="switchRTab('validate');runValidation()">Validate</div>
+    <div class="rtab" data-tab="chat" onclick="switchRTab('chat')">AI Chat</div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="rtab-content show" id="tab-results">
+    <div style="color:var(--t4);font-size:11px;font-family:var(--mono);text-align:center;padding-top:30px">Run an algorithm to see results</div>
+  </div>
+
+  <!-- VALIDATE -->
+  <div class="rtab-content" id="tab-validate">
+    <div style="color:var(--t4);font-size:11px;font-family:var(--mono);text-align:center;padding-top:30px">Click Validate tab to run checks</div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="rtab-content" id="tab-chat" style="flex-direction:column;padding:0;gap:0">
+    <div class="msgs" id="msgs" style="flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:0">
+      <div class="msg a" style="display:flex;flex-direction:column;gap:3px">
+        <div style="font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--t3)">GEO-FIBER AI</div>
+        <div style="padding:9px 11px;border-radius:7px;background:var(--p2);border:1px solid var(--b1);font-size:11.5px;line-height:1.65;color:var(--t2)">
+          Ready. Ask me about splitter cascades, GPON loss budgets, PON topology, or cost optimization for Lagos-area deployments.
+        </div>
+      </div>
+    </div>
+    <div style="padding:10px;border-top:1px solid var(--b1);display:flex;flex-direction:column;gap:7px;flex-shrink:0">
+      <textarea id="chat-in" rows="3" placeholder="Ask about fiber design..." style="width:100%;padding:8px 10px;background:var(--p2);border:1px solid var(--b1);border-radius:7px;color:var(--t1);font-family:var(--ui);font-size:12px;resize:none;outline:none;transition:border-color .15s" onfocus="this.style.borderColor='var(--g1)'" onblur="this.style.borderColor='var(--b1)'"></textarea>
+      <button onclick="sendMsg()" style="padding:7px;background:linear-gradient(90deg,var(--a2),var(--a1));border:none;border-radius:6px;color:#fff;font-family:var(--ui);font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.5px">Send →</button>
+    </div>
+  </div>
+
+</div><!-- /pr -->
+</div><!-- /main -->
+</div><!-- /app -->
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// ═══════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════
+let map, tool='select';
+let nodes=[], edges=[];
+let fiberStart=null, tempLine=null;
+let selNodeId=null, pathEdges=[];
+let osmLayers={}, osmOn={roads:true,buildings:true,poles:false,duct:false};
+let nodeId=0, edgeId=0, chatHist=[];
+let heatLayer=null, heatOn=false;
+let sessionId=Math.random().toString(36).slice(2,8).toUpperCase();
+let exportOpen=false;
+
+const COLORS={olt:'#f5a623',splitter:'#5b7fff',ont:'#22d67a',jnc:'#c084fc'};
+const HINTS={
+  select:'Click a node to select it — then run Shortest Path to any other selected node',
+  fiber:'Click source node → destination node to draw direct fiber',
+  snap:'Click source → destination — cable routes along real roads via OSRM',
+  olt:'Click map to place OLT (Optical Line Terminal)',
+  splitter:'Click map to place fiber splitter (1:8 / 1:16 / 1:32)',
+  ont:'Click map to place ONT at customer premises',
+  jnc:'Click map to place cable junction or splice point',
+  del:'Click any node to delete it and all its connections'
+};
+
+// ═══════════════════════════════════════════════
+//  MAP
+// ═══════════════════════════════════════════════
+map = L.map('map',{center:[6.455,3.384],zoom:15,preferCanvas:true});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+  attribution:'© OpenStreetMap',maxZoom:19
+}).addTo(map);
+
+map.on('click',e=>{
+  if(['olt','splitter','ont','jnc'].includes(tool)) addNode(e.latlng.lat,e.latlng.lng,tool);
+  if(exportOpen){exportOpen=false;document.getElementById('exp-drop').classList.remove('show');}
+});
+map.on('mousemove',e=>{
+  document.getElementById('mb-coords').textContent=`${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`;
+  if(fiberStart&&(tool==='fiber'||tool==='snap')){
+    if(tempLine) map.removeLayer(tempLine);
+    tempLine=L.polyline([[fiberStart.lat,fiberStart.lng],[e.latlng.lat,e.latlng.lng]],
+      {color:'#5b7fff',weight:1.5,dashArray:'5,4',opacity:.5}).addTo(map);
+  }
+});
+
+document.getElementById('mb-session').textContent=sessionId;
+
+// ═══════════════════════════════════════════════
+//  INIT GRID
+// ═══════════════════════════════════════════════
+function initGrid(){
+  document.getElementById('init-screen').style.display='none';
+  toast('Grid initialized — project ready','ok');
+  setTimeout(()=>{
+    document.getElementById('insight-txt').innerHTML='<em>"Network initialized. Place an OLT to begin topology design. Recommend starting near population centroid for optimal splitter cascades."</em>';
+    document.getElementById('heur-badge').textContent='Heuristic 0.0';
+  },300);
+}
+
+// ═══════════════════════════════════════════════
+//  NODES
+// ═══════════════════════════════════════════════
+function mkIcon(type,sel){
+  const c=COLORS[type]||COLORS.jnc, s=sel?16:12;
+  return L.divIcon({
+    html:`<div style="width:${s}px;height:${s}px;border-radius:50%;background:${c};border:2.5px solid ${sel?'#dce8f5':'#06090f'};box-shadow:0 0 0 3px ${c}${sel?'55':'18'};cursor:pointer;transition:all .15s"></div>`,
+    iconSize:[s,s],iconAnchor:[s/2,s/2],className:''
+  });
+}
+function addNode(lat,lng,type){
+  const id=`n${++nodeId}`;
+  const lbl=`${type==='jnc'?'JNC':type==='ont'?'ONT':type==='splitter'?'SPL':'OLT'}-${nodeId}`;
+  const marker=L.marker([lat,lng],{icon:mkIcon(type,false),zIndexOffset:type==='olt'?1000:0}).addTo(map);
+  marker.bindTooltip(lbl,{permanent:false,offset:[8,0]});
+  const node={id,lat,lng,type,label:lbl,marker,splitterRatio:'1:8'};
+  nodes.push(node);
+  marker.on('click',e=>{L.DomEvent.stopPropagation(e);onNodeClick(node);});
+  marker.on('contextmenu',e=>{L.DomEvent.stopPropagation(e);showNodePopup(node);});
+  updateAll(); toast(`${lbl} placed`);
+  return node;
+}
+function onNodeClick(node){
+  if(tool==='del'){deleteNode(node.id);return;}
+  if(tool==='fiber'||tool==='snap'){
+    if(!fiberStart){
+      fiberStart=node;
+      node.marker.setIcon(mkIcon(node.type,true));
+      toast(tool==='snap'?`Road-snap from ${node.label}…`:`Fiber from ${node.label}…`);
+    } else {
+      if(tempLine){map.removeLayer(tempLine);tempLine=null;}
+      if(fiberStart.id!==node.id) tool==='snap'?connectRoad(fiberStart,node):connectFree(fiberStart,node);
+      fiberStart.marker.setIcon(mkIcon(fiberStart.type,false));
+      fiberStart=null;
+    }
+    return;
+  }
+  if(tool==='select'){
+    if(selNodeId===node.id){node.marker.setIcon(mkIcon(node.type,false));selNodeId=null;return;}
+    if(selNodeId){const p=nodes.find(n=>n.id===selNodeId);if(p)p.marker.setIcon(mkIcon(p.type,false));}
+    selNodeId=node.id;
+    node.marker.setIcon(mkIcon(node.type,true));
+    toast(`Selected: ${node.label}`);
+  }
+}
+function showNodePopup(node){
+  const conns=edges.filter(e=>e.a===node.id||e.b===node.id).length;
+  const html=`<div class="np">
+    <div class="np-t">${node.label}</div>
+    <div class="np-r"><span>Type</span><span>${node.type.toUpperCase()}</span></div>
+    <div class="np-r"><span>Lat</span><span>${node.lat.toFixed(5)}</span></div>
+    <div class="np-r"><span>Lng</span><span>${node.lng.toFixed(5)}</span></div>
+    <div class="np-r"><span>Connections</span><span>${conns}</span></div>
+    ${node.type==='splitter'?`<div class="np-r"><span>Ratio</span>
+      <select onchange="updateSplitterRatio('${node.id}',this.value)">
+        <option ${node.splitterRatio==='1:4'?'selected':''}>1:4</option>
+        <option ${node.splitterRatio==='1:8'?'selected':''}>1:8</option>
+        <option ${node.splitterRatio==='1:16'?'selected':''}>1:16</option>
+        <option ${node.splitterRatio==='1:32'?'selected':''}>1:32</option>
+      </select></div>`:''}
+    <button class="np-del" onclick="deleteNode('${node.id}');map.closePopup()">Delete node</button>
+  </div>`;
+  L.popup({maxWidth:220}).setLatLng([node.lat,node.lng]).setContent(html).openOn(map);
+}
+function updateSplitterRatio(id,val){const n=nodes.find(x=>x.id===id);if(n)n.splitterRatio=val;}
+function deleteNode(id){
+  const n=nodes.find(x=>x.id===id);if(!n)return;
+  map.removeLayer(n.marker);
+  edges.filter(e=>e.a===id||e.b===id).forEach(e=>map.removeLayer(e.pl));
+  edges=edges.filter(e=>e.a!==id&&e.b!==id);
+  nodes=nodes.filter(x=>x.id!==id);
+  if(selNodeId===id)selNodeId=null;
+  if(fiberStart?.id===id){fiberStart=null;if(tempLine){map.removeLayer(tempLine);tempLine=null;}}
+  updateAll(); toast('Node deleted','warn');
+}
+
+// ═══════════════════════════════════════════════
+//  FIBER EDGES
+// ═══════════════════════════════════════════════
+function edgeExists(a,b){return edges.some(e=>(e.a===a&&e.b===b)||(e.a===b&&e.b===a));}
+function connectFree(a,b){
+  if(edgeExists(a.id,b.id)){toast('Already connected','warn');return;}
+  const w=haversine(a.lat,a.lng,b.lat,b.lng);
+  const pl=L.polyline([[a.lat,a.lng],[b.lat,b.lng]],{color:'#00e8b4',weight:2,opacity:.85}).addTo(map);
+  pl.bindTooltip(`${Math.round(w)}m`,{sticky:true});
+  pl.on('click',e=>{L.DomEvent.stopPropagation(e);toast(`${a.label}↔${b.label}: ${Math.round(w)}m`);});
+  edges.push({id:`e${++edgeId}`,a:a.id,b:b.id,pl,w,snapped:false});
+  updateAll(); toast(`Fiber ${a.label}↔${b.label}: ${Math.round(w)}m`);
+}
+async function connectRoad(a,b){
+  if(edgeExists(a.id,b.id)){toast('Already connected','warn');return;}
+  showLoad('Routing via OSRM...','Road-snapped fiber');
+  try{
+    const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=full&geometries=geojson`);
+    const d=await r.json();
+    if(d.code!=='Ok'){connectFree(a,b);hideLoad();toast('Road route failed — using direct','warn');return;}
+    const coords=d.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
+    const w=d.routes[0].distance;
+    const pl=L.polyline(coords,{color:'#7ba7ff',weight:2.5,opacity:.9}).addTo(map);
+    pl.bindTooltip(`${Math.round(w)}m (road)`,{sticky:true});
+    pl.on('click',e=>{L.DomEvent.stopPropagation(e);toast(`${a.label}↔${b.label}: ${Math.round(w)}m road-routed`);});
+    edges.push({id:`e${++edgeId}`,a:a.id,b:b.id,pl,w,snapped:true,coords});
+    updateAll(); toast(`Road fiber ${a.label}↔${b.label}: ${Math.round(w)}m`);
+  }catch{connectFree(a,b);toast('OSRM unavailable — direct route used','warn');}
+  finally{hideLoad();}
+}
+
+// ═══════════════════════════════════════════════
+//  GRAPH ALGORITHMS
+// ═══════════════════════════════════════════════
+function haversine(la1,lo1,la2,lo2){
+  const R=6371e3,f1=la1*Math.PI/180,f2=la2*Math.PI/180,df=(la2-la1)*Math.PI/180,dl=(lo2-lo1)*Math.PI/180;
+  const a=Math.sin(df/2)**2+Math.cos(f1)*Math.cos(f2)*Math.sin(dl/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function buildGraph(){
+  const g={};nodes.forEach(n=>g[n.id]=[]);
+  edges.forEach(e=>{g[e.a].push({to:e.b,w:e.w,eid:e.id});g[e.b].push({to:e.a,w:e.w,eid:e.id});});
+  return g;
+}
+function dijkstra(g,src,dst){
+  const dist={},prev={},seen=new Set();
+  nodes.forEach(n=>dist[n.id]=Infinity);dist[src]=0;
+  const pq=[{id:src,d:0}];
+  while(pq.length){
+    pq.sort((a,b)=>a.d-b.d);const{id}=pq.shift();
+    if(seen.has(id))continue;seen.add(id);if(id===dst)break;
+    for(const{to,w}of(g[id]||[])){const nd=dist[id]+w;if(nd<dist[to]){dist[to]=nd;prev[to]=id;pq.push({id:to,d:nd});}}
+  }
+  if(dist[dst]===Infinity)return null;
+  const path=[];let cur=dst;while(cur){path.unshift(cur);cur=prev[cur];}
+  return{path,dist:dist[dst]};
+}
+function kruskal(){
+  const sorted=[...edges].sort((a,b)=>a.w-b.w);
+  const par={},rnk={};nodes.forEach(n=>{par[n.id]=n.id;rnk[n.id]=0;});
+  function find(x){if(par[x]!==x)par[x]=find(par[x]);return par[x];}
+  function union(x,y){const rx=find(x),ry=find(y);if(rx===ry)return false;if(rnk[rx]<rnk[ry])par[rx]=ry;else if(rnk[rx]>rnk[ry])par[ry]=rx;else{par[ry]=rx;rnk[rx]++;}return true;}
+  const mst=[];for(const e of sorted)if(union(e.a,e.b))mst.push(e);return mst;
+}
+function calcLoss(distM){
+  const f=distM/1000*0.35,c=2*0.5,s=Math.floor(distM/500)*0.1;
+  return{fiber:f.toFixed(2),conn:c.toFixed(2),splice:s.toFixed(2),total:(f+c+s).toFixed(2)};
+}
+function clearPaths(){
+  edges.forEach(e=>e.pl.setStyle({color:e.snapped?'#7ba7ff':'#00e8b4',weight:e.snapped?2.5:2,opacity:.85,dashArray:null}));
+  pathEdges=[];
+}
+
+function runDijkstra(){
+  if(nodes.length<2||edges.length===0){toast('Need ≥2 connected nodes','warn');return;}
+  const src=nodes.find(n=>n.type==='olt')||nodes[0];
+  const dst=selNodeId&&selNodeId!==src.id?nodes.find(n=>n.id===selNodeId):nodes[nodes.length-1];
+  const res=dijkstra(buildGraph(),src.id,dst.id);
+  if(!res){toast('No path found','err');return;}
+  clearPaths();
+  for(let i=0;i<res.path.length-1;i++){
+    const e=edges.find(e=>(e.a===res.path[i]&&e.b===res.path[i+1])||(e.a===res.path[i+1]&&e.b===res.path[i]));
+    if(e){e.pl.setStyle({color:'#f5a623',weight:4,opacity:1});pathEdges.push(e);}
+  }
+  const labels=res.path.map(id=>nodes.find(n=>n.id===id)?.label||id);
+  const loss=calcLoss(res.dist);
+  showResults('dijkstra',{from:src.label,to:dst.label,dist:Math.round(res.dist),hops:res.path.length-1,path:labels,loss});
+  switchRTab('results');toast(`Path: ${Math.round(res.dist)}m, ${res.path.length-1} hops`,'ok');
+}
+function runMST(){
+  if(nodes.length<2||edges.length===0){toast('Need ≥2 connected nodes','warn');return;}
+  const mst=kruskal();clearPaths();
+  const ids=new Set(mst.map(e=>e.id));
+  edges.forEach(e=>{
+    if(ids.has(e.id)){e.pl.setStyle({color:'#5b7fff',weight:3.5,opacity:1});pathEdges.push(e);}
+    else e.pl.setStyle({color:'#1a2840',weight:1,opacity:.5,dashArray:'4,4'});
+  });
+  const total=mst.reduce((s,e)=>s+e.w,0);
+  showResults('mst',{edges:mst.length,total:Math.round(total),pruned:edges.length-mst.length});
+  switchRTab('results');toast(`MST: ${mst.length} edges, ${Math.round(total)}m`,'ok');
+}
+function runAnalysis(){
+  const g=buildGraph(),total=edges.reduce((s,e)=>s+e.w,0);
+  let conn=nodes.length===0;
+  if(!conn&&nodes.length>0){const vis=new Set(),q=[nodes[0].id];while(q.length){const c=q.shift();if(vis.has(c))continue;vis.add(c);(g[c]||[]).forEach(({to})=>q.push(to));}conn=vis.size===nodes.length;}
+  const degs=nodes.map(n=>({label:n.label,d:(g[n.id]||[]).length}));
+  const hub=degs.length?degs.reduce((m,d)=>d.d>m.d?d:m,degs[0]):null;
+  showResults('analysis',{nodes:nodes.length,edges:edges.length,total:Math.round(total),conn,avgDeg:nodes.length?(2*edges.length/nodes.length).toFixed(2):'0',hub:hub?.label||'—',
+    olts:nodes.filter(n=>n.type==='olt').length,spls:nodes.filter(n=>n.type==='splitter').length,
+    onts:nodes.filter(n=>n.type==='ont').length,jncs:nodes.filter(n=>n.type==='jnc').length,
+    snapped:edges.filter(e=>e.snapped).length});
+  switchRTab('results');
+}
+function runValidation(){
+  const g=buildGraph(),issues=[];
+  nodes.forEach(n=>{if((g[n.id]||[]).length===0)issues.push({t:'err',i:'⚠',m:`<strong>${n.label}</strong> — orphan node, no connections`});});
+  if(nodes.filter(n=>n.type==='olt').length===0)issues.push({t:'warn',i:'📡',m:'No OLT placed — every PON needs at least one OLT'});
+  nodes.filter(n=>n.type==='splitter').forEach(sp=>{
+    const c=edges.filter(e=>e.a===sp.id||e.b===sp.id).length;
+    const max=parseInt(sp.splitterRatio.split(':')[1]||8);
+    if(c>max)issues.push({t:'err',i:'🔴',m:`<strong>${sp.label}</strong> overloaded: ${c} connections > ${sp.splitterRatio}`});
+    else if(c<2)issues.push({t:'warn',i:'⚡',m:`<strong>${sp.label}</strong> underutilised (${c} connections)`});
+  });
+  if(nodes.length>1){
+    const vis=new Set(),q=[nodes[0].id];
+    while(q.length){const c=q.shift();if(vis.has(c))continue;vis.add(c);(g[c]||[]).forEach(({to})=>q.push(to));}
+    if(vis.size<nodes.length)issues.push({t:'err',i:'🔗',m:`${nodes.length-vis.size} disconnected nodes found`});
+    else issues.push({t:'ok',i:'✅',m:'All nodes connected'});
+  }
+  edges.forEach(e=>{
+    if(e.w>2000){const a=nodes.find(n=>n.id===e.a),b=nodes.find(n=>n.id===e.b);issues.push({t:'warn',i:'📏',m:`Long span: <strong>${a?.label}↔${b?.label}</strong> ${Math.round(e.w)}m`});}
+  });
+  nodes.filter(n=>n.type==='olt').forEach(olt=>{
+    nodes.filter(n=>n.type==='ont').forEach(ont=>{
+      const r=dijkstra(g,olt.id,ont.id);
+      if(r){
+        const loss=calcLoss(r.dist);
+        const splLoss=r.path.filter(id=>nodes.find(n=>n.id===id)?.type==='splitter').length*13.5;
+        const tot=parseFloat(loss.total)+splLoss;
+        if(tot>28)issues.push({t:'err',i:'💡',m:`Budget exceeded: <strong>${olt.label}→${ont.label}</strong> = ${tot.toFixed(1)}dB > 28dB`});
+      }
+    });
+  });
+  if(nodes.filter(n=>n.type==='ont').length>0)issues.push({t:'ok',i:'✅',m:`${nodes.filter(n=>n.type==='ont').length} ONTs placed`});
+  const c=document.getElementById('tab-validate');
+  c.innerHTML=issues.length===0?'<div style="color:var(--ok);font-family:var(--mono);font-size:11px;text-align:center;padding:24px">✅ Network passes all checks</div>':
+    issues.map(i=>`<div class="vcard ${i.t}" style="margin-bottom:5px"><span style="font-size:13px;flex-shrink:0">${i.i}</span><div class="vtxt">${i.m}</div></div>`).join('');
+}
+
+// ═══════════════════════════════════════════════
+//  AI OPTIMIZER
+// ═══════════════════════════════════════════════
+async function runOptimizer(){
+  if(nodes.length===0){toast('Add nodes first','warn');return;}
+  const btn=document.getElementById('rerun-btn');
+  btn.disabled=true;btn.textContent='Analyzing...';
+  document.getElementById('insight-txt').innerHTML='<em style="color:var(--t4)">"Running topology analysis..."</em>';
+  const total=edges.reduce((s,e)=>s+e.w,0);
+  const g=buildGraph();
+  let conn=false;
+  if(nodes.length>0){const vis=new Set(),q=[nodes[0].id];while(q.length){const c=q.shift();if(vis.has(c))continue;vis.add(c);(g[c]||[]).forEach(({to})=>q.push(to));}conn=vis.size===nodes.length;}
+  const ctx=`FTTH network in Lagos. Nodes: ${nodes.length} (${nodes.filter(n=>n.type==='olt').length} OLTs, ${nodes.filter(n=>n.type==='splitter').length} splitters, ${nodes.filter(n=>n.type==='ont').length} ONTs, ${nodes.filter(n=>n.type==='jnc').length} junctions). Edges: ${edges.length} (${edges.filter(e=>e.snapped).length} road-snapped). Total fiber: ${Math.round(total)}m. Connected: ${conn}. Avg degree: ${nodes.length?(2*edges.length/nodes.length).toFixed(2):'0'}.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:180,
+        system:'You are an FTTH network optimization AI. Given a network state, produce a ONE-sentence insight (max 25 words) and a heuristic score 0.0-10.0. Format EXACTLY: SCORE:X.X|INSIGHT:your sentence here',
+        messages:[{role:'user',content:ctx}]})});
+    const d=await r.json();
+    const txt=d.content?.[0]?.text||'';
+    const scoreM=txt.match(/SCORE:([\d.]+)/);
+    const insM=txt.match(/INSIGHT:(.*)/);
+    const score=scoreM?parseFloat(scoreM[1]).toFixed(1):'—';
+    const ins=insM?insM[1].trim():'Topology analyzed. Consider adding more ONTs to improve coverage density.';
+    document.getElementById('heur-badge').textContent=`Heuristic ${score}`;
+    document.getElementById('insight-txt').innerHTML=`<em>"${ins}"</em>`;
+    updateConstraints(score);
+  }catch{
+    document.getElementById('insight-txt').innerHTML='<em>"Unable to reach AI optimizer — check connection."</em>';
+  }
+  btn.disabled=false;
+  btn.innerHTML=`<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="12" height="12"><path d="M12 2v4H8"/><path d="M2 12V8h4"/><path d="M12 6A6 6 0 0 0 3.5 3.5M2 8a6 6 0 0 0 8.5 2.5"/></svg> Re-run AI Optimizer`;
+}
+
+// ═══════════════════════════════════════════════
+//  NL QUERY (GEO-LLM AGENT)
+// ═══════════════════════════════════════════════
+async function executeNLQuery(){
+  const q=document.getElementById('nl-inp').value.trim();if(!q)return;
+  const btn=document.getElementById('nl-btn');btn.disabled=true;
+  document.getElementById('nl-out').textContent='Processing query...';
+  const total=edges.reduce((s,e)=>s+e.w,0);
+  const netCtx=`Current FTTH network: ${nodes.length} nodes (${nodes.filter(n=>n.type==='olt').length} OLTs, ${nodes.filter(n=>n.type==='splitter').length} splitters, ${nodes.filter(n=>n.type==='ont').length} ONTs), ${edges.length} edges, ${Math.round(total)}m fiber. Map center: Lagos area.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,
+        system:`You are a GEO-LLM agent for an FTTH GIS planning tool. The user issues natural language commands. Respond with a JSON action AND a brief status message.
+
+Available actions:
+- {"action":"fetch_osm","type":"roads|buildings|poles"} 
+- {"action":"run_algorithm","algo":"dijkstra|mst|steiner|analysis"}
+- {"action":"validate"}
+- {"action":"optimize"}
+- {"action":"info","message":"...your analysis text..."}
+- {"action":"clear_paths"}
+
+Always respond in this exact format:
+STATUS: one-line status message
+ACTION: {"action":"...","..."} 
+
+${netCtx}`,
+        messages:[{role:'user',content:q}]})});
+    const d=await r.json();
+    const txt=d.content?.[0]?.text||'';
+    const statusM=txt.match(/STATUS:\s*(.+)/);
+    const actionM=txt.match(/ACTION:\s*(\{.+\})/s);
+    const statusTxt=statusM?statusM[1].trim():'Query processed.';
+    document.getElementById('nl-out').textContent=`→ ${statusTxt}`;
+    if(actionM){
+      try{
+        const act=JSON.parse(actionM[1]);
+        setTimeout(()=>executeAction(act),400);
+      }catch(e){console.warn('Parse error',e);}
+    }
+  }catch{document.getElementById('nl-out').textContent='→ Agent unavailable';}
+  btn.disabled=false;
+}
+function executeAction(act){
+  switch(act.action){
+    case 'fetch_osm':fetchOSM();break;
+    case 'run_algorithm':
+      if(act.algo==='dijkstra')runDijkstra();
+      else if(act.algo==='mst')runMST();
+      else if(act.algo==='analysis')runAnalysis();
+      break;
+    case 'validate':switchRTab('validate');runValidation();break;
+    case 'optimize':runOptimizer();break;
+    case 'clear_paths':clearPaths();break;
+    case 'info':if(act.message)document.getElementById('insight-txt').innerHTML=`<em>"${act.message}"</em>`;break;
+  }
+}
+document.getElementById('nl-inp').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();executeNLQuery();}});
+
+// ═══════════════════════════════════════════════
+//  AI CHAT
+// ═══════════════════════════════════════════════
+async function sendMsg(){
+  const inp=document.getElementById('chat-in');
+  const txt=inp.value.trim();if(!txt)return;
+  inp.value='';addChatMsg('u',txt);chatHist.push({role:'user',content:txt});
+  const typing=document.createElement('div');
+  typing.style.cssText='display:flex;flex-direction:column;gap:3px';
+  typing.innerHTML='<div style="font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--t3)">GEO-FIBER AI</div><div style="padding:9px 11px;border-radius:7px;background:var(--p2);border:1px solid var(--b1);display:flex;gap:4px;padding:9px 11px"><span style="width:5px;height:5px;background:var(--t3);border-radius:50%;animation:bounce 1.2s infinite;display:inline-block"></span><span style="width:5px;height:5px;background:var(--t3);border-radius:50%;animation:bounce 1.2s .2s infinite;display:inline-block"></span><span style="width:5px;height:5px;background:var(--t3);border-radius:50%;animation:bounce 1.2s .4s infinite;display:inline-block"></span></div>';
+  document.getElementById('msgs').appendChild(typing);scrollMsgs();
+  const total=edges.reduce((s,e)=>s+e.w,0);
+  const ctx=`Network: ${nodes.length} nodes (${nodes.filter(n=>n.type==='olt').length} OLTs, ${nodes.filter(n=>n.type==='splitter').length} splitters, ${nodes.filter(n=>n.type==='ont').length} ONTs), ${edges.length} edges, ${Math.round(total)}m fiber, est. ₦${(total*1300).toLocaleString()} total cost.`;
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,
+        system:`You are an expert FTTH network planning AI inside GEO-FIBER GIS platform. Help design PON networks, optimize topology, calculate optical budgets (GPON ITU-T G.984, 28dB max), estimate costs in Nigerian Naira, advise on splitter ratios and cascade design. Current: ${ctx} Be concise and technical. Narrow sidebar format.`,
+        messages:chatHist})});
+    const d=await r.json();
+    const reply=d.content?.[0]?.text||'No response.';
+    typing.remove();addChatMsg('a',reply);chatHist.push({role:'assistant',content:reply});
+  }catch{typing.remove();addChatMsg('a','Connection error.');}
+}
+function addChatMsg(role,text){
+  const el=document.createElement('div');
+  el.style.cssText='display:flex;flex-direction:column;gap:3px;animation:fu .2s ease';
+  const roleColor=role==='u'?'var(--g1)':'var(--t3)';
+  const roleLabel=role==='u'?'You':'GEO-FIBER AI';
+  const bodyStyle=role==='u'?'background:rgba(0,232,180,.07);border:1px solid rgba(0,232,180,.15)':'background:var(--p2);border:1px solid var(--b1)';
+  el.innerHTML=`<div style="font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:${roleColor}">${roleLabel}</div><div style="padding:9px 11px;border-radius:7px;${bodyStyle};font-size:11.5px;line-height:1.65;color:var(--t2)">${text.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong style="color:var(--t1)">$1</strong>').replace(/`(.*?)`/g,'<code style="background:var(--p3);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:10px">$1</code>')}</div>`;
+  document.getElementById('msgs').appendChild(el);scrollMsgs();
+}
+function scrollMsgs(){const m=document.getElementById('msgs');m.scrollTop=m.scrollHeight;}
+document.getElementById('chat-in').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}});
+
+// ═══════════════════════════════════════════════
+//  OSM / OVERPASS
+// ═══════════════════════════════════════════════
+async function geocode(){
+  const q=document.getElementById('loc-input').value.trim();if(!q)return;
+  try{
+    const r=await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q)}&limit=1`,{headers:{'Accept-Language':'en'}});
+    const d=await r.json();
+    if(d.length){map.setView([+d[0].lat,+d[0].lon],15);toast('→ '+d[0].display_name.split(',')[0],'ok');}
+    else toast('Location not found','warn');
+  }catch{toast('Geocoder error','err');}
+}
+async function fetchOSM(){
+  const b=map.getBounds(),bbox=`${b.getSouth()},${b.getWest()},${b.getNorth()},${b.getEast()}`;
+  setOsmState('ld','Querying Overpass API...');
+  showLoad('Fetching OSM data...','Parsing vector elements');
+  let q='';
+  if(osmOn.roads)q+=`way["highway"](${bbox});`;
+  if(osmOn.buildings)q+=`way["building"](${bbox});`;
+  if(osmOn.poles)q+=`node["power"="pole"](${bbox});node["man_made"="pole"](${bbox});`;
+  if(osmOn.duct)q+=`way["telecom"="duct"](${bbox});`;
+  if(!q){hideLoad();toast('Enable a layer first','warn');return;}
+  try{
+    const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:`[out:json][timeout:30];(${q});out body;>;out skel qt;`});
+    const d=await r.json();
+    renderOSM(d);setOsmState('act',`${d.elements.length} elements loaded`);
+    toast(`${d.elements.length} OSM elements rendered`,'ok');
+  }catch{setOsmState('err','Fetch failed');toast('Overpass query failed','err');}
+  finally{hideLoad();}
+}
+function renderOSM(d){
+  clearOSM();const nm={};
+  d.elements.filter(e=>e.type==='node').forEach(n=>nm[n.id]=[n.lat,n.lon]);
+  if(osmOn.roads){
+    const lines=[];
+    d.elements.filter(e=>e.type==='way'&&e.tags?.highway).forEach(w=>{const c=(w.nodes||[]).map(id=>nm[id]).filter(Boolean);if(c.length>1)lines.push(c);});
+    if(lines.length)osmLayers.roads=L.polyline(lines,{color:'#1f3050',weight:1.5,opacity:.9}).addTo(map);
+  }
+  if(osmOn.buildings){
+    const polys=[];
+    d.elements.filter(e=>e.type==='way'&&e.tags?.building).forEach(w=>{const c=(w.nodes||[]).map(id=>nm[id]).filter(Boolean);if(c.length>2)polys.push(c);});
+    if(polys.length)osmLayers.buildings=L.polygon(polys,{color:'#182436',fillColor:'#0f1d2d',weight:.5,fillOpacity:.6}).addTo(map);
+  }
+  if(osmOn.poles){
+    const ms=d.elements.filter(e=>e.type==='node'&&(e.tags?.power==='pole'||e.tags?.man_made==='pole')).map(n=>L.circleMarker([n.lat,n.lon],{radius:2.5,color:'#f5a623',fillColor:'#f5a623',fillOpacity:.9,weight:1}));
+    if(ms.length)osmLayers.poles=L.layerGroup(ms).addTo(map);
+  }
+}
+function clearOSM(){Object.values(osmLayers).forEach(l=>l&&map.removeLayer(l));osmLayers={};}
+function toggleOSMType(el){const t=el.dataset.type;osmOn[t]=!osmOn[t];el.classList.toggle('on',osmOn[t]);}
+function setOsmState(s,txt){
+  const d=document.getElementById('osm-dot');
+  d.style.background=s==='act'?'var(--g1)':s==='ld'?'var(--warn)':s==='err'?'var(--err)':'var(--t4)';
+  document.getElementById('osm-txt').textContent=txt;
+}
+
+// ═══════════════════════════════════════════════
+//  HEATMAP
+// ═══════════════════════════════════════════════
+function refreshHeatmap(){
+  if(heatLayer){map.removeLayer(heatLayer);heatLayer=null;}
+  if(!heatOn)return;
+  const onts=nodes.filter(n=>n.type==='ont');if(!onts.length)return;
+  const circles=onts.map(n=>{
+    const deg=edges.filter(e=>e.a===n.id||e.b===n.id).length;
+    const c=deg>1?'rgba(0,232,180,0.22)':'rgba(91,127,255,0.18)';
+    return L.circle([n.lat,n.lng],{radius:220,fillColor:c,fillOpacity:.7,stroke:false});
+  });
+  heatLayer=L.layerGroup(circles).addTo(map);
+}
+
+// ═══════════════════════════════════════════════
+//  EXPORT
+// ═══════════════════════════════════════════════
+function exportGeoJSON(){
+  if(!nodes.length&&!edges.length){toast('Nothing to export','warn');return;}
+  const feats=[
+    ...nodes.map(n=>({type:'Feature',geometry:{type:'Point',coordinates:[n.lng,n.lat]},properties:{id:n.id,label:n.label,type:n.type}})),
+    ...edges.map(e=>{
+      const a=nodes.find(n=>n.id===e.a),b=nodes.find(n=>n.id===e.b);
+      const coords=e.snapped&&e.coords?e.coords.map(c=>[c[1],c[0]]):[[a.lng,a.lat],[b.lng,b.lat]];
+      return{type:'Feature',geometry:{type:'LineString',coordinates:coords},properties:{id:e.id,from_node:e.a,to_node:e.b,length_m:Math.round(e.w),road_snapped:e.snapped||false}};
+    })
+  ];
+  dl('geofibernet.geojson',JSON.stringify({type:'FeatureCollection',features:feats},null,2),'application/json');
+  toast('GeoJSON exported','ok');
+}
+function exportCSV(){
+  if(!nodes.length){toast('No nodes to export','warn');return;}
+  const g=buildGraph();
+  let csv='id,label,type,lat,lng,connections\n';
+  nodes.forEach(n=>csv+=`${n.id},${n.label},${n.type},${n.lat.toFixed(6)},${n.lng.toFixed(6)},${(g[n.id]||[]).length}\n`);
+  dl('geofibernet_nodes.csv',csv,'text/csv');toast('CSV exported','ok');
+}
+function exportReport(){
+  const total=edges.reduce((s,e)=>s+e.w,0);
+  const g=buildGraph();let vis=new Set();
+  if(nodes.length>0){const q=[nodes[0].id];while(q.length){const c=q.shift();if(vis.has(c))continue;vis.add(c);(g[c]||[]).forEach(({to})=>q.push(to));}}
+  const lines=[
+    '╔═══════════════════════════════════════════╗',
+    '║   GEO-FIBER v3.0 — OptiFiber Network Report  ║',
+    `║   Generated: ${new Date().toLocaleString().padEnd(30)} ║`,
+    `║   Session: ${sessionId.padEnd(32)} ║`,
+    '╚═══════════════════════════════════════════╝',
+    '',
+    '── NETWORK SUMMARY ─────────────────────────',
+    `Nodes total    : ${nodes.length}`,
+    `  ├─ OLTs      : ${nodes.filter(n=>n.type==='olt').length}`,
+    `  ├─ Splitters : ${nodes.filter(n=>n.type==='splitter').length}`,
+    `  ├─ ONTs      : ${nodes.filter(n=>n.type==='ont').length}`,
+    `  └─ Junctions : ${nodes.filter(n=>n.type==='jnc').length}`,
+    `Edges total    : ${edges.length}`,
+    `  ├─ Direct    : ${edges.filter(e=>!e.snapped).length}`,
+    `  └─ Road-snap : ${edges.filter(e=>e.snapped).length}`,
+    `Total fiber    : ${total>=1000?(total/1000).toFixed(2)+'km':Math.round(total)+'m'}`,
+    `Connected      : ${vis.size===nodes.length?'YES — fully connected':'NO — isolated nodes present'}`,
+    `Avg node degree: ${nodes.length?(2*edges.length/nodes.length).toFixed(2):'0'}`,
+    '',
+    '── COST ESTIMATE ───────────────────────────',
+    `Fiber material : ₦${(total*900).toLocaleString()} (₦900/m)`,
+    `Labour         : ₦${(total*400).toLocaleString()} (₦400/m)`,
+    `Equipment      : ₦${((nodes.filter(n=>n.type!=='ont').length)*150000).toLocaleString()}`,
+    `Total estimate : ₦${(total*1300+(nodes.filter(n=>n.type!=='ont').length)*150000).toLocaleString()}`,
+    '',
+    '── NODE LIST ───────────────────────────────',
+    ...nodes.map(n=>`${n.label.padEnd(14)} ${n.type.padEnd(10)} ${n.lat.toFixed(5)}, ${n.lng.toFixed(5)}`),
+    '',
+    '── FIBER SPANS ─────────────────────────────',
+    ...edges.map(e=>{const a=nodes.find(n=>n.id===e.a),b=nodes.find(n=>n.id===e.b);return`${(a?.label||'?').padEnd(10)} ↔ ${(b?.label||'?').padEnd(10)} ${Math.round(e.w).toString().padStart(6)}m ${e.snapped?'[road-snapped]':'[direct]'}`;}),
+  ];
+  dl('geofibernet_report.txt',lines.join('\n'),'text/plain');toast('Report exported','ok');
+}
+function dl(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();}
+function toggleExport(){exportOpen=!exportOpen;document.getElementById('exp-drop').classList.toggle('show',exportOpen);}
+
+// ═══════════════════════════════════════════════
+//  LAYERS / FILTERS
+// ═══════════════════════════════════════════════
+function toggleLayer(el,type){
+  const tog=document.getElementById(`lt-${type}`);
+  const on=!tog.classList.contains('on');
+  tog.classList.toggle('on',on);el.classList.toggle('on',on);
+  if(type==='heat'){heatOn=on;refreshHeatmap();document.getElementById('hlgd').classList.toggle('show',on);}
+}
+function setCableType(el){document.querySelectorAll('.ftag[data-ct]').forEach(x=>x.classList.remove('on'));el.classList.add('on');}
+function updateDistFilter(v){document.getElementById('dist-val').textContent=v==='0'?'Any':v+'m';}
+function updateConstraints(score){
+  const s=parseFloat(score)||0;
+  const fib=Math.min(100,nodes.filter(n=>n.type==='ont').length*6+edges.length*4);
+  const bud=Math.min(100,s*10);
+  const lat=Math.min(100,nodes.length>0?Math.max(60,(100-edges.reduce((a,e)=>a+e.w,0)/200)):0);
+  setBar('fib',Math.round(fib));setBar('bud',Math.round(bud));setBar('lat',Math.round(lat));
+}
+function setBar(key,pct){
+  document.getElementById(`cp-${key}`).textContent=pct+'%';
+  document.getElementById(`cb-${key}`).style.width=pct+'%';
+}
+
+// ═══════════════════════════════════════════════
+//  RESULTS RENDERER
+// ═══════════════════════════════════════════════
+function showResults(type,d){
+  const c=document.getElementById('tab-results');
+  const rr=(l,v,vc)=>`<div class="rrow"><span>${l}</span><span class="rval" ${vc?`style="color:${vc}"`:''}>${v}</span></div>`;
+  if(type==='dijkstra'){
+    c.innerHTML=`
+      <div class="rcard"><div class="rctitle">Shortest Path — Dijkstra</div>
+        ${rr('Source',d.from)}${rr('Destination',d.to)}${rr('Distance',d.dist+'m')}${rr('Hops',d.hops)}
+        ${rr('Latency est.',(d.dist/200000*1000).toFixed(3)+'ms')}</div>
+      <div class="rcard"><div class="rctitle">Optical Loss Budget</div>
+        ${rr('Fiber loss',d.loss.fiber+' dB')}${rr('Connector',d.loss.conn+' dB')}${rr('Splice',d.loss.splice+' dB')}
+        ${rr('Total',d.loss.total+' dB',parseFloat(d.loss.total)<20?'var(--ok)':'var(--warn)')}
+        ${rr('GPON max','28 dB')}</div>
+      <div class="rcard"><div class="rctitle">Route (amber)</div>
+        ${d.path.map((n,i)=>`<div class="rpath"><span style="color:var(--olt)">${i===0?'◉':i===d.path.length-1?'◎':'○'}</span> ${n}</div>`).join('')}</div>`;
+  } else if(type==='mst'){
+    c.innerHTML=`
+      <div class="rcard"><div class="rctitle">Min Spanning Tree — Kruskal</div>
+        ${rr('MST edges',d.edges)}${rr('Total fiber',d.total>=1000?(d.total/1000).toFixed(2)+'km':d.total+'m')}
+        ${rr('Pruned',d.pruned+' edges')}</div>
+      <div class="rcard"><div class="rctitle">Cost Estimate</div>
+        ${rr('Fiber (₦900/m)','₦'+(d.total*900).toLocaleString())}
+        ${rr('Labour (₦400/m)','₦'+(d.total*400).toLocaleString())}
+        ${rr('Total','₦'+(d.total*1300).toLocaleString(),'var(--g1)')}</div>`;
+  } else if(type==='analysis'){
+    c.innerHTML=`
+      <div class="rcard"><div class="rctitle">Network Topology</div>
+        ${rr('Nodes',d.nodes)}${rr('Edges',d.edges)}
+        ${rr('Fiber',d.total>=1000?(d.total/1000).toFixed(2)+'km':d.total+'m')}
+        ${rr('Road-snapped',d.snapped+' edges')}
+        ${rr('Connected',d.conn?'Yes':'No — isolates found',d.conn?'var(--ok)':'var(--err)')}
+        ${rr('Avg degree',d.avgDeg)}${rr('Hub',d.hub)}</div>
+      <div class="rcard"><div class="rctitle">Node Breakdown</div>
+        ${rr('OLTs',d.olts,'var(--olt)')}${rr('Splitters',d.spls,'var(--spl)')}
+        ${rr('ONTs',d.onts,'var(--ont)')}${rr('Junctions',d.jncs,'var(--jnc)')}</div>
+      <div class="rcard"><div class="rctitle">Cost Estimate</div>
+        ${rr('Fiber + Labour','₦'+(d.total*1300).toLocaleString())}
+        ${rr('Equipment','₦'+((d.olts+d.spls+d.jncs)*150000).toLocaleString())}
+        ${rr('Total','₦'+(d.total*1300+(d.olts+d.spls+d.jncs)*150000).toLocaleString(),'var(--g1)')}</div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════
+function setTool(t){
+  tool=t;
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));
+  document.getElementById('cur-tool').textContent=t.toUpperCase();
+  if(t!=='fiber'&&t!=='snap'){
+    if(tempLine){map.removeLayer(tempLine);tempLine=null;}
+    if(fiberStart){fiberStart.marker.setIcon(mkIcon(fiberStart.type,false));fiberStart=null;}
+  }
+  document.getElementById('snap-badge').style.display=t==='snap'?'block':'none';
+  document.getElementById('del-badge').style.display=t==='del'?'block':'none';
+  map.getContainer().style.cursor=['olt','splitter','ont','jnc'].includes(t)?'crosshair':t==='del'?'not-allowed':'grab';
+}
+function setMapMode(m){
+  document.querySelectorAll('.tbar-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById(`tb-${m}`)?.classList.add('on');
+}
+function clearAll(){
+  nodes.forEach(n=>map.removeLayer(n.marker));edges.forEach(e=>map.removeLayer(e.pl));
+  nodes=[];edges=[];nodeId=0;edgeId=0;selNodeId=null;fiberStart=null;pathEdges=[];
+  if(tempLine){map.removeLayer(tempLine);tempLine=null;}
+  if(heatLayer){map.removeLayer(heatLayer);heatLayer=null;}
+  updateAll();toast('Network cleared','warn');
+}
+function updateAll(){
+  const total=edges.reduce((s,e)=>s+e.w,0);
+  // metrics
+  document.getElementById('m-verts').textContent=nodes.length;
+  document.getElementById('m-edges').textContent=edges.length;
+  document.getElementById('m-len').textContent=total>=1000?(total/1000).toFixed(2):(total/1000).toFixed(3);
+  const eq=(nodes.filter(n=>n.type!=='ont').length)*150000;
+  const cost=total*1300+eq;
+  document.getElementById('m-cost').textContent=cost>=1e6?`₦${(cost/1e6).toFixed(1)}M`:cost>0?`₦${Math.round(cost/1000)}k`:'₦0k';
+  // status bar
+  document.getElementById('mb-nodes').textContent=nodes.length;
+  document.getElementById('mb-links').textContent=edges.length;
+  // constraints (basic live update)
+  const fib=Math.min(100,Math.round(nodes.filter(n=>n.type==='ont').length*7+edges.length*5));
+  const bud=Math.min(100,Math.round(total>0?Math.max(30,80-(total/50)):0));
+  const lat=Math.min(100,Math.round(total>0?Math.max(60,100-total/300):0));
+  setBar('fib',fib);setBar('bud',bud);setBar('lat',lat);
+  refreshHeatmap();
+}
+function switchRTab(t){
+  document.querySelectorAll('.rtab').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
+  document.querySelectorAll('.rtab-content').forEach(x=>x.classList.toggle('show',x.id===`tab-${t}`));
+}
+function showLoad(txt,sub=''){document.getElementById('ltxt').textContent=txt;document.getElementById('lsub').textContent=sub;document.getElementById('loader').style.display='flex';}
+function hideLoad(){document.getElementById('loader').style.display='none';}
+let toastT;
+function toast(m,type=''){
+  const el=document.getElementById('toast');el.textContent=m;
+  el.className=`toast show${type?' '+type:''}`;
+  clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+// close export on outside click
+document.addEventListener('click',e=>{
+  if(exportOpen&&!e.target.closest('.tbar-btn.export-btn')&&!e.target.closest('#exp-drop')){
+    exportOpen=false;document.getElementById('exp-drop').classList.remove('show');
+  }
+});
+
+// ── init keyframe for chat
+const style=document.createElement('style');
+style.textContent='@keyframes fu{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}';
+document.head.appendChild(style);
+</script>
+</body>
+</html>

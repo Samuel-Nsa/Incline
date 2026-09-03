@@ -1,0 +1,27 @@
+{
+  "name": "geofiber",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GEO-FIBER — OptiFiber GIS Planner: a GeoLibre-style, MapLibre+React fiber-network planning app for FTTH/GPON design.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w geofiber-desktop",
+    "build": "npm run build -w geofiber-desktop",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "preview": "npm run preview -w geofiber-desktop"
+  },
+  "devDependencies": {
+    "@types/jszip": "^3.4.0",
+    "playwright": "^1.62.1",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "jszip": "^3.10.1"
+  }
+}
