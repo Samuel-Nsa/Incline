@@ -5,7 +5,18 @@ import { resolve } from 'path';
 export default defineConfig({
   plugins: [react()],
   server: { port: 5173, host: true },
-  build: { outDir: 'dist', sourcemap: true },
+  build: {
+    outDir: 'dist',
+    sourcemap: true,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          cesium: ['cesium'],
+          maplibre: ['maplibre-gl'],
+        },
+      },
+    },
+  },
   // Load .env from the monorepo root so VITE_OLLAMA_BASE / VITE_OLLAMA_MODEL
   // are picked up when the dev server runs from apps/geofiber-desktop.
   envDir: '../..',
