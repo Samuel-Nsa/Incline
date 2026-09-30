@@ -14,9 +14,9 @@ page.on('pageerror', (error) => {
   errors.push(error.message);
 });
 
-await page.goto('http://localhost:5173/', { waitUntil: 'networkidle', timeout: 15000 });
+await page.goto('http://localhost:5173/', { waitUntil: 'domcontentloaded', timeout: 60000 });
 
-await page.waitForTimeout(3000);
+await page.waitForTimeout(5000);
 
 console.log('=== PAGE ERRORS ===');
 console.log(errors.length ? errors.join('\n') : 'None');

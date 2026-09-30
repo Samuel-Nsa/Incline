@@ -22,10 +22,12 @@ export type CesiumViewer = Cesium.Viewer;
  */
 export async function createCesiumMap(container: HTMLElement, ionToken?: string): Promise<CesiumViewer> {
   // Ensure Cesium has the right base URL for workers/assets.
-  // This resolves relative to the Vite alias '~cesium'.
+  // In dev, Vite's configureServer middleware serves the raw Cesium
+  // files from node_modules at this path; in build, the same files
+  // are copied to dist/cesium/ so the URLs resolve identically.
   if (!(window as unknown as { CESIUM_BASE_URL?: string }).CESIUM_BASE_URL) {
     (window as unknown as { CESIUM_BASE_URL: string }).CESIUM_BASE_URL =
-      '/node_modules/cesium/Build/CesiumUnminified/';
+      '/cesium/';
   }
 
   // Dark slate imagery — CARTO Dark Matter (no token needed).
