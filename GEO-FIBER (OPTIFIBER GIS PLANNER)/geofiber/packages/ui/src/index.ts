@@ -21,8 +21,8 @@ export type {
 // Layout components
 export { HeaderBar } from './components/HeaderBar';
 export { BottomDock } from './components/BottomDock';
-export { CesiumViewport } from './components/CesiumViewport';
-export type { LayerSet } from './components/CesiumViewport';
+export { MapLibreViewport } from './components/MapLibreViewport';
+export type { LayerSet } from './components/MapLibreViewport';
 
 // Panel + Modal components
 export { CollapsiblePanel } from './components/CollapsiblePanel';
@@ -30,6 +30,8 @@ export { DraggableModal } from './components/DraggableModal';
 export { RulerModal } from './components/RulerModal';
 export { PlacemarkModal } from './components/PlacemarkModal';
 export { IconSelectorModal } from './components/IconSelectorModal';
+export { MobileBottomTabs } from './components/MobileBottomTabs';
+export { MapControls } from './components/MapControls';
 
 // Existing components
 export { Toolbar } from './components/Toolbar';

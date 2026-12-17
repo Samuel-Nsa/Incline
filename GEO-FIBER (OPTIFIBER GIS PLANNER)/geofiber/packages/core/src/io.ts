@@ -39,7 +39,7 @@ function normalizeType(raw: string): { kind: 'node' | 'placemark' | 'unknown'; t
   // Heuristics: if the label suggests a node type
   if (t.includes('olt') || t.includes('terminal')) return { kind: 'node', type: 'olt' };
   if (t.includes('split')) return { kind: 'node', type: 'splitter' };
-  if (t.includes('ont') || t.includes('ont') || t.includes('customer') || t.includes('premise'))
+  if (t.includes('ont') || t.includes('customer') || t.includes('premise'))
     return { kind: 'node', type: 'ont' };
   if (t.includes('jnc') || t.includes('junction') || t.includes('splice'))
     return { kind: 'node', type: 'jnc' };

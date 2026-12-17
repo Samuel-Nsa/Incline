@@ -7,9 +7,9 @@ import type { ChatMsg } from '../store';
 /** Minimal **bold** / `code` → HTML, safe-ish for our own AI output. */
 function fmt(text: string): string {
   const esc = text
-    .replace(/&/g, '&')
-    .replace(/</g, '<')
-    .replace(/>/g, '>');
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
   return esc
     .replace(/\*\*(.*?)\*\*/g, '<strong style="color:var(--color-t1)">$1</strong>')
     .replace(/`(.*?)`/g, '<code style="background:var(--color-p3);padding:0.125em 0.375em;border-radius:var(--radius-xs);font-family:var(--font-mono);font-size:0.875em">$1</code>')

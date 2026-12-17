@@ -191,9 +191,9 @@ function ResultsTab({ result }: { result: ResultView }) {
       </div>
       <Row l="Nodes" v={d.nodes as number} />
       <Row l="Edges" v={d.edges as number} />
-      <Row l="Total fiber" v={`${(d.total as number) >= 1000 ? ((d.total as number) / 1000).toFixed(2) + 'km' : `${d.total as number}m`}`} />
+      <Row l="Total fiber" v={`${(d.totalFiberM as number) >= 1000 ? ((d.totalFiberM as number) / 1000).toFixed(2) + 'km' : `${d.totalFiberM as number}m`}`} />
       <Row l="Connected" v={d.connected ? 'YES' : 'NO'} vc={d.connected ? 'var(--color-g1)' : 'var(--color-e1)'} />
-      <Row l="Avg degree" v={d.avgDeg as string} />
+      <Row l="Avg degree" v={d.avgDegree as string} />
       <Row l="Hub" v={d.hub as string} />
       <Row l="OLTs" v={d.olts as number} />
       <Row l="Splitters" v={d.spls as number} />

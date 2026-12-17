@@ -1,17 +1,17 @@
 // ════════════════════════════════════════════════════════════════════════════
 //  GEO-FIBER ui — App (orchestration)
-//  Creates the CesiumJS 3D globe viewer, owns the @geofiber/map layers,
+//  Creates the MapLibre 2D map viewer, owns the @geofiber/map layers,
 //  wires store state to rendering, and implements the map-click /
 //  drawing / OSM / AI logic ported from fibermap_v3.html.
 //
 //  Layout: HeaderBar (top) + Collapsible left/right panels +
-//  Cesium viewport + BottomDock + Compass + draggable modals.
+//  MapLibre viewport + BottomDock + Compass + draggable modals.
 // ════════════════════════════════════════════════════════════════════════════
 import { useEffect, useRef, useState, useCallback } from 'react';
-import * as Cesium from 'cesium';
+import maplibre from 'maplibre-gl';
 import {
   DEFAULT_CENTER,
-  type CesiumViewer,
+  DEFAULT_ZOOM,
 } from '@geofiber/map';
 import {
   geocode,
@@ -42,16 +42,18 @@ import {
   type ResultTab,
   type ChatMsg,
 } from './store';
-import type { LayerSet } from './components/CesiumViewport';
+import type { LayerSet } from './components/MapLibreViewport';
 import { HeaderBar } from './components/HeaderBar';
 import { Toolbar } from './components/Toolbar';
 import { ResultsPanel } from './components/ResultsPanel';
 import { BottomDock } from './components/BottomDock';
-import { CesiumViewport } from './components/CesiumViewport';
+import { MapLibreViewport } from './components/MapLibreViewport';
 import { CollapsiblePanel } from './components/CollapsiblePanel';
 import { Compass } from './components/Compass';
 import { RulerModal } from './components/RulerModal';
 import { PlacemarkModal } from './components/PlacemarkModal';
+import { MobileBottomTabs } from './components/MobileBottomTabs';
+import { MapControls } from './components/MapControls';
 import { Toast } from './components/Toast';
 
 function PlannerApp() {
@@ -77,13 +79,19 @@ function PlannerApp() {
     selectPlacemark,
     setFiberStart,
     setHeuristic,
-    // ── New state for Cesium + modern UI ──
+    // ── New state for MapLibre + modern UI ──
     isLeftPanelOpen,
     isRightPanelOpen,
     toggleLeftPanel,
     toggleRightPanel,
     setActiveModal,
   } = store;
+
+  // ── 3D Globe projection & orbit ─────────────────────────────────
+  const [projectionKey, setProjectionKey] = useState(0);
+  useEffect(() => {
+    setProjectionKey((k) => k + 1);
+  }, [store.projection]);
 
   // ── AI availability (local Ollama) ──
   const [aiAvailable, setAiAvailable] = useState(false);
@@ -93,8 +101,8 @@ function PlannerApp() {
     return () => ctrl.abort();
   }, []);
 
-  // ── Cesium viewer + layers (received from CesiumViewport) ──
-  const viewerRef = useRef<CesiumViewer | null>(null);
+  // ── MapLibre map + layers (received from MapLibreViewport) ──
+  const viewerRef = useRef<maplibre.Map | null>(null);
   const layersRef = useRef<LayerSet | null>(null);
   const coordRef = useRef<HTMLSpanElement | null>(null);
 
@@ -107,8 +115,9 @@ function PlannerApp() {
 
   // ── UI state ──
   const [ready, setReady] = useState(false);
-  const [init, setInit] = useState(true);
+  const [init, setInit] = useState(false); // Auto-initialize
   const [bearing, setBearing] = useState(0);
+  const [pitch, setPitch] = useState(30);
   const [loader, setLoader] = useState<{ on: boolean; txt: string; sub: string }>({ on: false, txt: '', sub: '' });
   const [snap, setSnap] = useState<{ show: boolean; del: boolean }>({ show: false, del: false });
   const [osmState, setOsmState] = useState<{ cls: string; text: string }>({ cls: '', text: 'OSM idle' });
@@ -124,7 +133,6 @@ function PlannerApp() {
   const [chatValue, setChatValue] = useState('');
   const chatRef = useRef<ChatMsg[]>([]);
   chatRef.current = chat;
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const toastTimer = useRef<number | undefined>(undefined);
   const showToast = (msg: string, type: 'ok' | 'warn' | 'err' | '' = '') => {
@@ -133,8 +141,8 @@ function PlannerApp() {
     toastTimer.current = window.setTimeout(() => setToast((t) => ({ ...t, show: false })), 2200);
   };
 
-  // ── Cesium viewer ready ──────────────────────────────────────
-  const handleViewerReady = useCallback((viewer: CesiumViewer, layers: LayerSet) => {
+  // ── MapLibre map ready ──────────────────────────────────────
+  const handleViewerReady = useCallback((viewer: maplibre.Map, layers: LayerSet) => {
     viewerRef.current = viewer;
     layersRef.current = layers;
     setReady(true);
@@ -145,7 +153,7 @@ function PlannerApp() {
     setBearing(h);
   }, []);
 
-  // ── Sync store graph data to Cesium layers ─────────────────────
+  // ── Sync store graph data to MapLibre layers ─────────────────────
   useEffect(() => {
     const layers = layersRef.current;
     if (!layers || !ready) return;
@@ -154,7 +162,7 @@ function PlannerApp() {
     layers.placemarks.setPlacemarks(placemarks, selectedPlacemarkId ?? null);
   }, [ready, nodes, edges, placemarks, selectedId, selectedPlacemarkId]);
 
-  // ── Apply path/MST highlights to the Cesium edges layer ────────
+  // ── Apply path/MST highlights to the MapLibre edges layer ────────
   useEffect(() => {
     const layers = layersRef.current;
     if (!layers || !ready) return;
@@ -331,7 +339,7 @@ function PlannerApp() {
 
   function clearHighlight() {
     setHighlight({ mode: null, ids: [] });
-    // Also clear on the Cesium edges layer
+    // Also clear on the MapLibre edges layer
     layersRef.current?.edges.setNormal();
   }
 
@@ -339,56 +347,65 @@ function PlannerApp() {
   function rotateMap(b: number) {
     const v = viewerRef.current;
     if (!v) return;
-    v.camera.setView({
-      orientation: { heading: Cesium.Math.toRadians(b), pitch: v.camera.pitch, roll: v.camera.roll },
-    });
+    v.rotateTo(b, { duration: 500 });
   }
   function zoomIn() {
     const v = viewerRef.current;
     if (!v) return;
-    const frustum = v.camera.frustum as Cesium.PerspectiveFrustum;
-    const fov = frustum.fov ?? 1.0;
-    frustum.fov = Math.max(0.1, fov - 0.1);
+    v.zoomIn({ duration: 300 });
   }
   function zoomOut() {
     const v = viewerRef.current;
     if (!v) return;
-    const frustum = v.camera.frustum as Cesium.PerspectiveFrustum;
-    const fov = frustum.fov ?? 1.0;
-    frustum.fov = Math.min(Math.PI - 0.1, fov + 0.1);
+    v.zoomOut({ duration: 300 });
   }
   function resetNorth() {
     const v = viewerRef.current;
     if (!v) return;
-    v.camera.setView({
-      orientation: { heading: 0, pitch: 0 },
-    });
+    v.rotateTo(0, { duration: 500 });
   }
   function resetView() {
     const v = viewerRef.current;
     if (!v) return;
-    v.camera.flyTo({
-      destination: Cesium.Cartesian3.fromDegrees(DEFAULT_CENTER[0], DEFAULT_CENTER[1], 5000),
-      orientation: { heading: 0, pitch: 0 },
+    v.flyTo({
+      center: DEFAULT_CENTER,
+      zoom: DEFAULT_ZOOM,
+      bearing: 0,
+      pitch: 0,
       duration: 700,
     });
+  }
+
+  function handlePitchChange(p: number) {
+    setPitch(p);
+    const v = viewerRef.current;
+    if (!v) return;
+    v.easeTo({ pitch: p, duration: 300 });
+  }
+
+  function handleProjectionToggle() {
+    store.setProjection(store.projection === 'globe' ? 'mercator' : 'globe');
+  }
+
+  function handleOrbitToggle() {
+    store.setOrbitMode(!store.orbitMode);
   }
 
   // ── Modal state ──
   const [modal, setModal] = useState<null | 'about' | 'help'>(null);
 
-  // ── OSM fetch (Cesium camera bounds) ─────────────────────────
+  // ── OSM fetch (MapLibre camera bounds) ─────────────────────────
   async function fetchOsm() {
     const viewer = viewerRef.current;
     const osmLayer = layersRef.current?.osm;
     if (!viewer || !osmLayer) return;
-    const rect = viewer.camera.computeViewRectangle(viewer.scene.globe.ellipsoid);
-    if (!rect) return;
+    const bounds = viewer.getBounds();
+    if (!bounds) return;
     const bbox = {
-      s: Cesium.Math.toDegrees(rect.south),
-      w: Cesium.Math.toDegrees(rect.west),
-      n: Cesium.Math.toDegrees(rect.north),
-      e: Cesium.Math.toDegrees(rect.east),
+      s: bounds.getSouth(),
+      w: bounds.getWest(),
+      n: bounds.getNorth(),
+      e: bounds.getEast(),
     };
     const on = stateRef.current.osmOn;
     setOsmState({ cls: 'ld', text: 'Querying Overpass API…' });
@@ -414,9 +431,10 @@ function PlannerApp() {
     try {
       const r = await geocode(query);
       if (r && viewerRef.current) {
-        viewerRef.current.camera.flyTo({
-          destination: Cesium.Cartesian3.fromDegrees(r.lng, r.lat, 2000),
-          duration: 1,
+        viewerRef.current.flyTo({
+          center: [r.lng, r.lat],
+          zoom: 16,
+          duration: 1000,
         });
         showToast('→ ' + r.displayName.split(',')[0], 'ok');
       } else {
@@ -525,10 +543,6 @@ function PlannerApp() {
   }
 
   // ── Import / file handling ─────────────────────────
-  const onImportClick = useCallback(() => {
-    fileInputRef.current?.click();
-  }, []);
-
   const actions_onImport = useCallback(
     (data: ImportResult) => {
       importNetwork(data);
@@ -594,7 +608,14 @@ function PlannerApp() {
     setChatValue,
     onImport: actions_onImport,
     showImportWarnings,
-    onImportClick,
+    // 3D Globe
+    projection: store.projection,
+    setProjection: store.setProjection,
+    orbitMode: store.orbitMode,
+    setOrbitMode: store.setOrbitMode,
+    // Mobile tabs
+    mobileTab: store.mobileTab,
+    setMobileTab: store.setMobileTab,
   };
 
   // The selected node/placemark for the properties modal
@@ -624,7 +645,7 @@ function PlannerApp() {
           <Toolbar actions={actions} />
         </CollapsiblePanel>
 
-        {/* Main Viewport (CesiumJS 3D Globe) */}
+        {/* Main Viewport (MapLibre 2D Map) */}
         <div className="viewport">
           {!ready && init ? (
             <div className="init-screen">
@@ -635,18 +656,18 @@ function PlannerApp() {
                 </svg>
               </div>
               <div className="init-title">GEO-FIBER</div>
-              <div className="init-sub">OptiFiber GIS Planner — CesiumJS 3D Globe</div>
+              <div className="init-sub">OptiFiber GIS Planner — MapLibre 3D Globe</div>
               <button className="init-btn" onClick={() => setInit(false)}>
-                Initialize globe
+                Initialize map
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>
               </button>
             </div>
-          ) : null}
-
-          {/* Cesium Viewport */}
-          <CesiumViewport
+          ) : (
+            /* MapLibre Viewport - only render after init to ensure proper container sizing */
+            <MapLibreViewport
+            key={projectionKey}
             isLeftPanelOpen={isLeftPanelOpen}
             isRightPanelOpen={isRightPanelOpen}
             onViewerReady={handleViewerReady}
@@ -657,7 +678,13 @@ function PlannerApp() {
             onMouseMove={handleMouseMove}
             tool={tool}
             fiberStartId={fiberStartId}
+            enable3D={true}
+            pitch={30}
           />
+          )}
+
+          {/* Floating Map Control Stack (top-right) */}
+          <MapControls />
 
           {/* Loader overlay */}
           <div className={`map-loader${loader.on ? ' show' : ''}`}>
@@ -686,17 +713,23 @@ function PlannerApp() {
             <span className="coord-val" ref={coordRef}>—, —</span>
             <span className="coord-status">
               <span className="coord-status-dot" />
-              <span>CesiumJS</span>
+              <span>MapLibre</span>
             </span>
           </div>
 
-          {/* Google-Earth-style nav cluster (compass + zoom) */}
+          {/* Google-Earth-style nav cluster (compass + zoom + pitch + 3D/2D) */}
           <Compass
             bearing={bearing}
+            pitch={pitch}
             onRotate={rotateMap}
             onResetNorth={resetNorth}
             onZoomIn={zoomIn}
             onZoomOut={zoomOut}
+            onPitchChange={handlePitchChange}
+            projection={store.projection}
+            onProjectionToggle={handleProjectionToggle}
+            orbitMode={store.orbitMode}
+            onOrbitToggle={handleOrbitToggle}
           />
         </div>
 
@@ -714,9 +747,11 @@ function PlannerApp() {
       {/* Bottom Dock (floating action bar) */}
       <BottomDock actions={actions} />
 
+      {/* Mobile Bottom Tab Navigation (hidden on desktop) */}
+      <MobileBottomTabs />
+
       {/* Draggable Modals */}
       <RulerModal
-        viewer={viewerRef.current}
         onSave={() => {
           showToast('Measurement saved', 'ok');
         }}
@@ -750,17 +785,17 @@ function PlannerApp() {
                 <>
                   <p><strong>GEO-FIBER — OptiFiber Network Planner</strong> v1.0</p>
                   <p>A free, open fiber-network planning app for FTTH / GPON design.
-                  Place OLT / splitter / ONT / junction nodes on a CesiumJS 3D globe,
+                  Place OLT / splitter / ONT / junction nodes on a MapLibre 2D map,
                   draw direct or road-snapped fiber, optimize with Dijkstra & Kruskal,
                   and compute optical-loss budgets and ₦ cost estimates.</p>
-                  <p style={{ color: 'var(--color-t3)' }}>Basemap © CARTO · OpenStreetMap contributors.</p>
+                  <p style={{ color: 'var(--color-t3)' }}>Basemap © OpenStreetMap contributors.</p>
                 </>
               ) : (
                 <ul className="help-list">
-                  <li><b>Place nodes</b> — pick a node tool, then click the 3D globe.</li>
+                  <li><b>Place nodes</b> — pick a node tool, then click the map.</li>
                   <li><b>Draw fiber</b> — click source node → destination node.</li>
                   <li><b>Select / Delete</b> — click a node; delete removes it and its links.</li>
-                  <li><b>Compass</b> — drag to rotate the globe, click to reset north.</li>
+                  <li><b>Compass</b> — drag to rotate the map, click to reset north.</li>
                   <li><b>View menu</b> — toggle OSM layers, heatmap, zoom, reset view.</li>
                   <li><b>Tools menu</b> — run Dijkstra, Kruskal, Analysis, Validate, OSM fetch.</li>
                   <li><b>AI</b> — runs on your local Ollama server (default <code>http://localhost:11434</code>). Set <code>VITE_OLLAMA_MODEL</code> to choose the model.</li>

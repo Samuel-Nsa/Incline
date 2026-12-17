@@ -3,7 +3,7 @@
 //  Holds the editable network + tool/OSM state and exposes
 //  small mutators. Orchestration (map-click logic) lives in App.
 //
-//  Extended for CesiumJS 3D + collapsible panels + draggable modals:
+//  Extended for MapLibre 2D + collapsible panels + draggable modals:
 //    • isLeftPanelOpen / isRightPanelOpen — smooth slide transitions
 //    • activeModal — controls which draggable modal is open
 //    • overtureToggles — Overture Maps vector dataset streaming
@@ -48,6 +48,10 @@ export interface ChatMsg {
 
 /** Which draggable modal (if any) is currently open. */
 export type ActiveModal = 'ruler' | 'placemark' | 'iconSelector' | null;
+
+export type ProjectionMode = 'globe' | 'mercator';
+
+export type MobileTab = 'map' | 'detour' | 'log' | 'ai' | 'report';
 
 /** Measurement units for the Ruler modal. */
 export type MeasureUnit = 'meters' | 'kilometers' | 'feet' | 'miles';
@@ -126,8 +130,14 @@ export interface PlannerActions {
   onImport: (data: ImportResult) => void;
   /** Surface import warnings to the user. */
   showImportWarnings: (warnings: string[]) => void;
-  /** Open the file-picker dialog for importing. */
-  onImportClick: () => void;
+  // 3D Globe controls
+  projection: ProjectionMode;
+  setProjection: (p: ProjectionMode) => void;
+  orbitMode: boolean;
+  setOrbitMode: (v: boolean) => void;
+  // Mobile bottom tabs
+  mobileTab: MobileTab;
+  setMobileTab: (t: MobileTab) => void;
 }
 
 export interface PlannerContext {
@@ -195,6 +205,18 @@ export interface PlannerContext {
   setMeasurement: (m: MeasurementState | null) => void;
   mouseNavEnabled: boolean;
   setMouseNavEnabled: (v: boolean) => void;
+  // ─────────────────────────────────────────────────────────────────
+  // 3D Globe projection & orbit
+  // ─────────────────────────────────────────────────────────────────
+  projection: ProjectionMode;
+  setProjection: (p: ProjectionMode) => void;
+  orbitMode: boolean;
+  setOrbitMode: (v: boolean) => void;
+  // ─────────────────────────────────────────────────────────────────
+  // Mobile bottom tabs
+  // ─────────────────────────────────────────────────────────────────
+  mobileTab: MobileTab;
+  setMobileTab: (t: MobileTab) => void;
 }
 
 const Ctx = createContext<PlannerContext | null>(null);
@@ -229,6 +251,13 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     places: false,
     base: true,
   });
+
+  // ── 3D Globe projection & orbit ──
+  const [projection, setProjection] = useState<ProjectionMode>('globe');
+  const [orbitMode, setOrbitMode] = useState<boolean>(false);
+
+  // ── Mobile bottom tabs ──
+  const [mobileTab, setMobileTab] = useState<MobileTab>('map');
 
   // ── Ruler / measurement ──
   const [measureMode, setMeasureMode] = useState<MeasureMode>('line');
@@ -425,6 +454,14 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
     setMeasurement,
     mouseNavEnabled,
     setMouseNavEnabled,
+    // 3D Globe
+    projection,
+    setProjection,
+    orbitMode,
+    setOrbitMode,
+    // mobile
+    mobileTab,
+    setMobileTab,
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

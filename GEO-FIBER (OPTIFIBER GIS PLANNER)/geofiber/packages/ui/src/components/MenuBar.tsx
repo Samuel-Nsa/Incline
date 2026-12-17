@@ -174,9 +174,8 @@ export function MenuBar({ actions }: { actions: PlannerActions }) {
     {
       name: 'Plugins',
       items: [
-        { label: 'Cesium 3D Tiles Loader', ico: '🧱', disabled: true },
-        { label: 'Google Earth Integration', ico: '🌍', disabled: true },
-        { label: 'Export to 3D Tiles', ico: '📦', disabled: true },
+        { label: 'MapLibre Vector Tiles', ico: '🧱', disabled: true },
+        { label: 'Export to GeoJSON', ico: '📦', disabled: true },
         { sep: true, label: '' },
         { label: 'Manage Plugins…', ico: '⚙', disabled: true },
       ],

@@ -2,7 +2,7 @@
 //  GEO-FIBER ui — Collapsible Panel (glassmorphism wrapper with slide chevron)
 //  Wraps the left (toolbox) and right (telemetry) panels. Each panel has a
 //  chevron toggle at its near edge that slides it off-screen via translateX.
-//  When collapsed, the Cesium viewport expands to fill the freed real estate.
+//  When collapsed, the MapLibre viewport expands to fill the freed real estate.
 // ════════════════════════════════════════════════════════════════════════════
 import { type ReactNode } from 'react';
 

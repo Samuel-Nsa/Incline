@@ -13,6 +13,7 @@ import {
   DELETE_TOOL,
 } from '../constants';
 import type { OsmToggles } from '@geofiber/core';
+import type { ProjectionMode } from '@geofiber/map';
 
 function ToolButton({
   active,
@@ -204,7 +205,7 @@ export function Toolbar({ actions }: { actions: PlannerActions }) {
           />
         </div>
         <div style={{ marginTop: 'var(--space-3)', fontSize: '0.5625rem', color: 'var(--color-t3)', fontFamily: 'var(--font-mono)' }}>
-          Overture Maps 3D Tiles streamed to the Cesium globe.
+          Overture Maps tiles available for the map.
         </div>
       </CollapsibleSection>
 
@@ -387,6 +388,43 @@ export function Toolbar({ actions }: { actions: PlannerActions }) {
           <span className="status-text" style={{ color: 'var(--color-t2)' }}>
             {actions.osmTxt}
           </span>
+        </div>
+      </CollapsibleSection>
+
+      {/* MAP VIEW (3D Globe controls) */}
+      <CollapsibleSection title="Map View" icon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M2 12h20" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" /></svg>}>
+        <div className="filter-group">
+          <span className="filter-label">Projection</span>
+          <div className="ftag-row" role="radiogroup" aria-label="Map projection">
+            {(['globe', 'mercator'] as ProjectionMode[]).map((p) => (
+              <button
+                key={p}
+                className={`ftag${actions.projection === p ? ' on' : ''}`}
+                onClick={() => actions.setProjection(p)}
+                role="radio"
+                aria-checked={actions.projection === p}
+                aria-label={p === 'globe' ? '3D Globe' : '2D Mercator'}
+              >
+                {p === 'globe' ? '🌐 Globe' : '🗺️ 2D'}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="filter-group">
+          <label style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={actions.orbitMode}
+              onChange={(e) => actions.setOrbitMode(e.target.checked)}
+              style={{ width: 16, height: 16, cursor: 'pointer' }}
+            />
+            <span style={{ fontSize: '0.75rem', color: 'var(--color-t2)' }}>
+              Globe Orbit (auto-rotate)
+            </span>
+          </label>
+        </div>
+        <div style={{ marginTop: 'var(--space-2)', fontSize: '0.5625rem', color: 'var(--color-t3)', fontFamily: 'var(--font-mono)' }}>
+          Globe: true 3D sphere with terrain · Mercator: flat 2D/3D map
         </div>
       </CollapsibleSection>
 

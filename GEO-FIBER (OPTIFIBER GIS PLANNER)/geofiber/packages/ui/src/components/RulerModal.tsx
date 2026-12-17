@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════════
 //  GEO-FIBER ui — Measurement & Ruler Tool Modal
 //  Draggable dialog with tabs for Line / Path / Polygon / Circle / 3D path /
-//  3D polygon measurement. Hooks into CesiumJS geometry/measurement utilities.
+//  3D polygon measurement. Hooks into MapLibre geometry/measurement utilities.
 // ════════════════════════════════════════════════════════════════════════════
 import { useEffect, useCallback } from 'react';
 import { usePlanner, type MeasureMode, type MeasureUnit } from '../store';
@@ -43,13 +43,11 @@ function MetricRow({ label, value }: { label: string; value: string }) {
 }
 
 interface Props {
-  /** Cesium viewer reference for measurement operations. */
-  viewer: object | null;
   onSave: () => void;
   onClear: () => void;
 }
 
-export function RulerModal({ viewer, onSave, onClear }: Props) {
+export function RulerModal({ onSave, onClear }: Props) {
   const {
     activeModal,
     setActiveModal,
@@ -65,13 +63,12 @@ export function RulerModal({ viewer, onSave, onClear }: Props) {
 
   const open = activeModal === 'ruler';
 
-  // ── Live measurement update (hook into Cesium scene) ──
+  // ── Live measurement update (hook into MapLibre scene) ──
   useEffect(() => {
-    if (!open || !viewer) return;
-    // Cesium measurement would be driven by screen-space events here.
+    if (!open) return;
+    // Measurement would be driven by screen-space events here.
     // For now, we report whatever the App passes via store measurement state.
-    void viewer;
-  }, [open, viewer, measureMode, measureUnit, mouseNavEnabled]);
+  }, [open, measureMode, measureUnit, mouseNavEnabled]);
 
   const handleMode = useCallback((m: MeasureMode) => setMeasureMode(m), [setMeasureMode]);
   const handleUnit = useCallback((u: MeasureUnit) => setMeasureUnit(u), [setMeasureUnit]);

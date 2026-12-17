@@ -5,6 +5,7 @@
 //  toolbar that was previously baked into App.tsx.
 // ════════════════════════════════════════════════════════════════════════════
 import { useRef } from 'react';
+import { useExports } from '../useExports';
 import { ExportMenu } from './ExportMenu';
 import type { PlannerActions } from '../store';
 
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export function BottomDock({ actions }: Props) {
+  const ex = useExports();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -92,11 +94,20 @@ export function BottomDock({ actions }: Props) {
         type="file"
         ref={fileInputRef}
         accept=".geojson,.json,.kml,.kmz,.csv,application/geo+json,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz+xml,text/csv"
-        onChange={(e) => {
+        onChange={async (e) => {
           const file = e.target.files?.[0];
-          if (file) {
-            actions.onImportClick();
-            e.target.value = '';
+          e.target.value = '';
+          if (!file) return;
+          try {
+            const result = await ex.importFile(file);
+            if (result.warnings.length) actions.showImportWarnings(result.warnings);
+            if (result.nodes.length === 0 && result.edges.length === 0 && result.placemarks.length === 0) {
+              actions.showImportWarnings([`No importable data found in "${file.name}".`]);
+              return;
+            }
+            actions.onImport(result);
+          } catch (err) {
+            actions.showImportWarnings([`Failed to parse "${file.name}": ${err instanceof Error ? err.message : String(err)}`]);
           }
         }}
         style={{ display: 'none' }}
@@ -105,7 +116,7 @@ export function BottomDock({ actions }: Props) {
 
       <button
         className="dock-btn"
-        onClick={actions.onImportClick}
+        onClick={() => fileInputRef.current?.click()}
         title="Import GeoJSON / KML / KMZ / CSV"
         type="button"
         aria-label="Import file"
